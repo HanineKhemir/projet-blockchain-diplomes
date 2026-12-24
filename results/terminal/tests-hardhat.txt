@@ -1,0 +1,32 @@
+$ npx hardhat test
+
+
+  CertificateRegistry
+    Rôles
+      ✔ le déployeur est ADMIN, le compte Université est ISSUER (526ms)
+      ✔ ADMIN peut accorder puis retirer le rôle ISSUER ; un autre compte ne le peut pas
+    Émission individuelle
+      ✔ [T1] émet un diplôme et déclenche CertificateIssued
+      ✔ [T2] rejette une double émission de la même empreinte
+      ✔ [T3] rejette l'émission par un compte non autorisé (y compris ADMIN sans rôle ISSUER)
+      ✔ rejette l'empreinte nulle
+    Vérification individuelle
+      ✔ [T4] un diplôme émis est Valide ; une empreinte inconnue (PDF modifié) est Inconnue
+      ✔ les fonctions de vérification sont view (appelables sans transaction)
+    Révocation
+      ✔ [T5] révoque un diplôme avec un motif tracé dans l'événement
+      ✔ [T6] un diplôme révoqué est vérifié comme Révoqué, avec son motif
+      ✔ rejette : révocation non autorisée, diplôme inconnu, motif vide, double révocation
+    Émission par lot et preuves de Merkle
+      ✔ enregistre la racine, déclenche BatchIssued, refuse un identifiant de lot déjà utilisé
+      ✔ convention identique : application == @openzeppelin/merkle-tree == contrat (50ms)
+      ✔ [T7] une preuve de Merkle valide est acceptée pour chacun des 10 diplômes du lot
+      ✔ [T8] une preuve de Merkle incorrecte est rejetée
+      ✔ un nœud interne de l'arbre ne peut pas être présenté comme un diplôme (double hachage des feuilles)
+      ✔ révoque un seul diplôme du lot : les autres restent valides
+    Bibliothèque Merkle de l'application
+      ✔ refuse un lot vide, une empreinte en double, une empreinte mal formée
+      ✔ sha256Hex donne l'empreinte SHA-256 standard
+
+
+  19 passing (768ms)

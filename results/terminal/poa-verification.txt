@@ -1,0 +1,11 @@
+$ node app/cli/verify.mjs samples/promotion-GL5-2027/diplome-GL5-2027-004.pdf proofs/GL5-2027-chain43/diplome-GL5-2027-004.proof.json
+Fichier  : samples/promotion-GL5-2027/diplome-GL5-2027-004.pdf
+SHA-256  : 0x049e09115327d32dcec4e808e9f55fdee54cf9a1d4d4c5b67fbf8764a3b57b57
+Mode     : lot (lot GL5-2027, 12 diplômes)
+RESULTAT : VALIDE
+Émetteur : 0x3bD1E480dAba4E4ca1a5A771fF56811eF16699dc — émis le 2026-12-24 19:19:09 UTC
+$ node app/cli/verify.mjs samples/promotion-GL5-2027/diplome-GL5-2027-004.pdf proofs/GL5-2027-chain43/diplome-GL5-2027-005.proof.json
+Fichier  : samples/promotion-GL5-2027/diplome-GL5-2027-004.pdf
+SHA-256  : 0x049e09115327d32dcec4e808e9f55fdee54cf9a1d4d4c5b67fbf8764a3b57b57
+Mode     : lot
+RESULTAT : INCONNU — L'empreinte du PDF ne correspond pas à celle de la preuve : le document a été modifié ou la preuve appartient à un autre diplôme.

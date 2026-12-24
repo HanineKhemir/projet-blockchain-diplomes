@@ -1,0 +1,18 @@
+$ ./network/scripts/check-sync.sh pow
+=== 2026-12-24 21:27:01 — réseau pow (networkid 42) ===
+--- [universite] net.peerCount / admin.peers
+2
+["enode://637e1a56210ca8d4...@10.42.0.13:30305 (Geth/v1.11.6-stable-ea9e62ca)", "enode://f1e74b8c1b9366e1...@10.42.0.12:46452 (Geth/v1.11.6-stable-ea9e62ca)"]
+--- [ministere] net.peerCount / admin.peers
+2
+["enode://585f4c50ba0ae593...@10.42.0.11:30303 (Geth/v1.11.6-stable-ea9e62ca)", "enode://637e1a56210ca8d4...@10.42.0.13:30305 (Geth/v1.11.6-stable-ea9e62ca)"]
+--- [verificateur] net.peerCount / admin.peers
+2
+["enode://585f4c50ba0ae593...@10.42.0.11:54942 (Geth/v1.11.6-stable-ea9e62ca)", "enode://f1e74b8c1b9366e1...@10.42.0.12:56994 (Geth/v1.11.6-stable-ea9e62ca)"]
+--- [universite] eth.blockNumber = 217
+--- [ministere] eth.blockNumber = 217
+--- [verificateur] eth.blockNumber = 217
+--- hash du bloc 217 sur chaque nœud
+[universite] bloc 217 : "0x901dd0ffd7731b772d3fa63f50279a687902a18dc4bae7d13a20044c2685eafc"
+[ministere] bloc 217 : "0x901dd0ffd7731b772d3fa63f50279a687902a18dc4bae7d13a20044c2685eafc"
+[verificateur] bloc 217 : "0x901dd0ffd7731b772d3fa63f50279a687902a18dc4bae7d13a20044c2685eafc"

@@ -1,5 +1,10 @@
 {
-  "nom": "Groupe : Khemir · Khalifa · Said · Bououd",
-  "membres": ["Hanine Khemir", "Youssef Khalifa", "Oussema Said", "Ahmed Amine Bououd"],
-  "depot": "https://github.com/HanineKhemir/projet-blockchain-diplomes"
+  "membres": [
+    "Youssef Khalifa",
+    "Hanine Khemir",
+    "Oussema Said",
+    "Ahmed Amine Bououd"
+  ],
+  "depot": "https://github.com/HanineKhemir/projet-blockchain-diplomes",
+  "classe": "GL5 — Groupe 1"
 }

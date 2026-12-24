@@ -1,0 +1,18 @@
+$ ./network/scripts/check-sync.sh poa
+=== 2026-12-24 21:26:04 — réseau poa (networkid 43) ===
+--- [universite] net.peerCount / admin.peers
+2
+["enode://637e1a56210ca8d4...@10.42.0.13:30305 (Geth/v1.11.6-stable-ea9e62ca)", "enode://f1e74b8c1b9366e1...@10.42.0.12:56454 (Geth/v1.11.6-stable-ea9e62ca)"]
+--- [ministere] net.peerCount / admin.peers
+2
+["enode://585f4c50ba0ae593...@10.42.0.11:30303 (Geth/v1.11.6-stable-ea9e62ca)", "enode://637e1a56210ca8d4...@10.42.0.13:30305 (Geth/v1.11.6-stable-ea9e62ca)"]
+--- [verificateur] net.peerCount / admin.peers
+2
+["enode://585f4c50ba0ae593...@10.42.0.11:36076 (Geth/v1.11.6-stable-ea9e62ca)", "enode://f1e74b8c1b9366e1...@10.42.0.12:51230 (Geth/v1.11.6-stable-ea9e62ca)"]
+--- [universite] eth.blockNumber = 334
+--- [ministere] eth.blockNumber = 334
+--- [verificateur] eth.blockNumber = 334
+--- hash du bloc 334 sur chaque nœud
+[universite] bloc 334 : "0xd4abd7d99d70634690dd936fb65097677bc68560a37228c60b2244eead6172cc"
+[ministere] bloc 334 : "0xd4abd7d99d70634690dd936fb65097677bc68560a37228c60b2244eead6172cc"
+[verificateur] bloc 334 : "0xd4abd7d99d70634690dd936fb65097677bc68560a37228c60b2244eead6172cc"

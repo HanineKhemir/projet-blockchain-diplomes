@@ -5,7 +5,8 @@
 //   {{= expr }}                       valeur (les nombres décimaux sont écrits avec une virgule)
 //   {{file chemin}}                   contenu d'un fichier, échappé
 //   {{log chemin | début | fin}}      lignes d'un journal, de la 1re qui contient « début » jusqu'avant celle qui contient « fin »
-//   {{img chemin | légende | classe}} figure numérotée (classe facultative : half)
+//   {{img chemin | légende | classe}} figure numérotée (classe facultative : half, term)
+//   {{b64 chemin}}                    image en URL data: (logos de la page de garde)
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
@@ -49,6 +50,7 @@ src = src.replace(/\{\{([\s\S]*?)\}\}/g, (_, body) => {
     if (b < 0) b = lines.length;
     return esc(lines.slice(a, b).join("\n").trimEnd());
   }
+  if (body.startsWith("b64 ")) return "data:image/png;base64," + fs.readFileSync(path.join(DOCS, body.slice(4).trim())).toString("base64");
   if (body.startsWith("img ")) {
     const [p, caption, cls] = body.slice(4).split("|").map((s) => s.trim());
     const data = fs.readFileSync(path.join(DOCS, p)).toString("base64");
@@ -62,7 +64,7 @@ src = src.replace(/\{\{([\s\S]*?)\}\}/g, (_, body) => {
 let tab = 0;
 src = src.replace(/<caption>/g, () => `<caption>Tableau ${++tab} — `);
 const toc = [];
-src = src.replace(/<h([12]) id="([^"]+)">([\s\S]*?)<\/h\1>/g, (m, lvl, id, title) => { toc.push({ lvl, id, title }); return m; });
+src = src.replace(/<h([12])(?: class="[^"]*")? id="([^"]+)">([\s\S]*?)<\/h\1>/g, (m, lvl, id, title) => { toc.push({ lvl, id, title }); return m; });
 src = src.replace("<!--TOC-->", toc.map((t) => `<div class="toc${t.lvl}"><a href="#${t.id}">${t.title}</a></div>`).join("\n"));
 
 const html = path.join(DOCS, "rapport.html");

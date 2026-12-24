@@ -1,0 +1,6 @@
+$ node app/cli/unauthorized.mjs
+Compte non autorisé : 0xE81c4D878767CeCa2FD7c7b91772a777dB79fc6A
+Possède ISSUER ? false
+Simulation rejetée : AccessControlUnauthorizedAccount(0xE81c4D878767CeCa2FD7c7b91772a777dB79fc6A, 0x114e74f6ea3bd819998f78687bfcb11b140da08e9b7d222fa9c1f1ba1f2aa122)
+Transaction 0xecee2628a5272830215a248fe86a9545381b23c515f2e30a05b02639cc88454d minée au bloc 336 — status 0 (0 = échec) — gasUsed 24385
+Statut de l'empreinte après la tentative : INCONNU

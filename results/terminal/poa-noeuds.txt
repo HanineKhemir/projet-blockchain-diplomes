@@ -1,0 +1,12 @@
+$ docker ps --filter name=poa- --format 'table {{.Names}}\t{{.Image}}\t{{.Status}}\t{{.Ports}}'
+NAMES              IMAGE                        STATUS          PORTS
+poa-ministere      ethereum/client-go:v1.11.6   Up 22 seconds   127.0.0.1:8043->8043/tcp, 127.0.0.1:30304->30304/tcp
+poa-verificateur   ethereum/client-go:v1.11.6   Up 22 seconds   127.0.0.1:8044->8044/tcp, 127.0.0.1:30305->30305/tcp
+poa-universite     ethereum/client-go:v1.11.6   Up 22 seconds   127.0.0.1:8042->8042/tcp, 127.0.0.1:30303->30303/tcp
+$ docker exec poa-universite geth version | head -4
+Geth
+Version: 1.11.6-stable
+Git Commit: ea9e62ca3db5c33aa7438ebf39c189afd53c6bf8
+Architecture: arm64
+$ docker exec poa-universite geth attach --exec 'clique.getSigners()' /data/geth.ipc
+["0x3bd1e480daba4e4ca1a5a771ff56811ef16699dc", "0x782b62e60c76187dddf0d959600761a5c891d65a", "0xe81c4d878767ceca2fd7c7b91772a777db79fc6a"]

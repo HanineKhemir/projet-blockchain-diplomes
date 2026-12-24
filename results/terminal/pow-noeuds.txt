@@ -1,0 +1,7 @@
+$ docker ps --filter name=pow- --format 'table {{.Names}}\t{{.Image}}\t{{.Status}}\t{{.Ports}}'
+NAMES              IMAGE                        STATUS          PORTS
+pow-ministere      ethereum/client-go:v1.11.6   Up 32 seconds   127.0.0.1:8043->8043/tcp, 127.0.0.1:30304->30304/tcp
+pow-universite     ethereum/client-go:v1.11.6   Up 31 seconds   127.0.0.1:8042->8042/tcp, 127.0.0.1:30303->30303/tcp
+pow-verificateur   ethereum/client-go:v1.11.6   Up 32 seconds   127.0.0.1:8044->8044/tcp, 127.0.0.1:30305->30305/tcp
+$ docker exec pow-universite geth attach --exec '[eth.mining, eth.blockNumber, eth.getBlock("latest").difficulty]' /data/geth.ipc
+[true, 222, 1657882]

@@ -31,11 +31,17 @@ th code { background: transparent; color: #fff; }
 figure.half img { max-width: 72%; }
 figcaption { font-size: 8.6pt; color: #444; margin-top: 4px; }
 .note { border-left: 3px solid #1f5fbf; background: #f1f6fd; padding: 6px 10px; margin: 8px 0 10px; font-size: 9.6pt; }
-.cover { height: 250mm; display: flex; flex-direction: column; justify-content: space-between; text-align: center; }
-.cover .top { font-size: 11pt; color: #444; display: flex; justify-content: space-between; }
-.cover h1 { border: 0; font-size: 24pt; break-before: auto; margin-top: 60mm; line-height: 1.25; }
-.cover .sub { font-size: 14pt; color: #1f5fbf; margin-top: 8mm; }
-.cover .who { font-size: 11.5pt; line-height: 1.8; }
+.cover { height: 250mm; text-align: center; font-family: Helvetica, Arial, sans-serif; position: relative; }
+.cover .head { display: flex; align-items: center; justify-content: space-between; padding: 8mm 14mm 0; }
+.cover .rep { font-family: "Times New Roman", Times, serif; font-weight: bold; font-size: 9.5pt; line-height: 1.35; color: #222; }
+.cover .title { margin-top: 30mm; }
+.cover h1 { border: 0; font-size: 25pt; color: #2e5c9e; break-before: auto; margin: 0; padding: 0; line-height: 1.25; }
+.cover .sub { font-size: 13pt; color: #2e5c9e; margin: 4mm 10mm 0; line-height: 1.4; }
+.cover .who { margin-top: 30mm; font-size: 13pt; line-height: 1.5; }
+.cover .who .by { font-weight: bold; font-size: 14pt; margin-bottom: 2mm; }
+.cover .foot { position: absolute; bottom: 0; left: 0; right: 0; font-size: 9.5pt; color: #444; line-height: 1.6; }
+figure.term img { border: 0; border-radius: 5px; max-width: 100%; }
+h1.flow { break-before: auto; margin-top: 9mm; }
 .toc1 { font-weight: bold; margin-top: 6px; font-size: 10pt; }
 .toc2 { margin-left: 18px; font-size: 9.5pt; }
 .toc1 a, .toc2 a { color: inherit; text-decoration: none; }
@@ -45,16 +51,24 @@ svg text { font-family: Helvetica, Arial, sans-serif; }
 <body>
 
 <div class="cover">
-  <div class="top"><span>INSAT — Semestre 1</span><span>Module : Blockchain</span><span>GL5 — 2026-2027</span></div>
-  <div>
-    <h1>Garantir l'intégrité et l'authenticité des diplômes à l'aide d'une blockchain privée</h1>
-    <div class="sub">Rapport de faisabilité</div>
+  <div class="head">
+    <img src="{{b64 logos/insat.png}}" alt="INSAT" style="height:27mm">
+    <div class="rep">Tunisian Republic<br>Ministry of Higher Education and Scientific Research<br><span style="font-size:10.5pt">University of Carthage</span><br>National Institute of Applied Science and Technology</div>
+    <img src="{{b64 logos/carthage.png}}" alt="Université de Carthage" style="height:31mm">
+  </div>
+  <div class="title">
+    <h1>Projet TP : Blockchain privée pour les diplômes</h1>
+    <div class="sub">Rapport de faisabilité — Garantir l'intégrité et l'authenticité des diplômes à l'aide d'une blockchain privée</div>
   </div>
   <div class="who">
-    <div><b>{{= groupe.nom }}</b></div>
-    <div>{{= groupe.membres.join(" · ") }}</div>
-    <div style="margin-top:6mm">Chargée de cours : Ilhem Abdelhedi Abdelmoula<br>Chargée de TP : Jihene Khoualdi</div>
-    <div style="margin-top:6mm; font-size:10pt; color:#444">Dépôt Git : {{= groupe.depot }}</div>
+    <div class="by">Réalisé par :</div>
+    {{= groupe.membres.map(m => "<div>" + m + "</div>").join("") }}
+    <div style="margin-top:7mm"><b>Classe :</b> {{= groupe.classe }}</div>
+  </div>
+  <div class="foot">
+    <div>Module : Blockchain — Année universitaire 2026-2027</div>
+    <div>Chargée de cours : Ilhem Abdelhedi Abdelmoula — Chargée de TP : Jihene Khoualdi</div>
+    <div>Dépôt Git : {{= groupe.depot }}</div>
   </div>
 </div>
 
@@ -312,11 +326,11 @@ faussée par ce calcul.</p>
 <h2 id="reseau-preuves">5.3 Preuves de connectivité et de synchronisation</h2>
 <p>Le script <code>network/scripts/check-sync.sh</code> interroge la console de chaque nœud : nombre de pairs,
 <code>admin.peers</code>, <code>eth.blockNumber</code>, puis le hash d'un même bloc sur les trois nœuds. Les
-sorties ci-dessous sont les sorties réelles, enregistrées dans <code>results/</code>.</p>
-<h3>Configuration PoW</h3>
-<pre class="term">{{file results/pow/sync-proof.txt}}</pre>
-<h3>Configuration PoA</h3>
-<pre class="term">{{file results/poa/sync-proof.txt}}</pre>
+captures ci-dessous montrent les commandes réellement exécutées ; leur sortie brute est enregistrée dans
+<code>results/terminal/</code> et <code>results/*/sync-proof.txt</code>.</p>
+{{img captures/term-poa-noeuds.png | Terminal — les trois conteneurs Geth 1.11.6 en PoA, leurs ports et les trois signataires Clique | term}}
+{{img captures/term-pow-sync.png | Terminal — configuration PoW : pairs, numéro de bloc et hash identiques sur les trois nœuds | term}}
+{{img captures/term-poa-sync.png | Terminal — configuration PoA : pairs, numéro de bloc et hash identiques sur les trois nœuds | term}}
 <p>Dans les deux configurations, chaque nœud voit ses deux pairs et les trois nœuds ont le même hash à la
 même hauteur.</p>
 
@@ -475,6 +489,8 @@ une feuille et l'identité de convention avec <code>@openzeppelin/merkle-tree</c
 <tr><td>Déploiement du contrat</td><td class="r">—</td><td class="r">—</td><td class="r">1 175 777</td><td class="r"></td></tr>
 </table>
 
+{{img captures/term-tests-hardhat.png | Terminal — exécution de la suite de tests Hardhat (19 tests réussis) | term}}
+
 <h2 id="tests-scenarios">8.2 Scénarios de validation</h2>
 <p>Les huit scénarios du sujet ont été joués sur les deux réseaux. Les scénarios 1 à 6 sont joués dans
 l'application web par un script qui pilote Chrome (<code>app/e2e/scenarios.mjs</code>) ; les scénarios 7 et 8
@@ -494,6 +510,8 @@ par le script de résilience. Des PDF neufs sont générés à chaque exécution
 <p>Pour le scénario 4, nous avons aussi envoyé une transaction réelle depuis le compte du Ministère
 (<code>app/cli/unauthorized.mjs</code>). Elle est minée avec le statut 0 (échec), consomme 24 385 gas, et
 l'empreinte reste Inconnue : le refus est appliqué par le contrat, pas seulement par l'interface.</p>
+{{img captures/term-poa-non-autorise.png | Terminal — scénario 4 : transaction d'un compte sans rôle ISSUER, minée avec le statut 0 | term}}
+{{img captures/term-poa-verification.png | Terminal — vérification en ligne de commande : preuve correcte (VALIDE), puis preuve d'un autre diplôme (INCONNU) | term}}
 {{img captures/poa-scenario-1.png | Scénario 1 — diplôme valide, vérifié sur le nœud Vérificateur | half}}
 {{img captures/poa-scenario-3.png | Scénario 3 — diplôme révoqué, avec date et motif | half}}
 {{img captures/poa-scenario-4.png | Scénario 4 — émission refusée pour un compte sans rôle ISSUER | half}}
@@ -739,7 +757,7 @@ prototype.</p>
   scolarité : c'est le nœud qui signe pour quiconque accède à la page.</li>
 </ul>
 
-<h1 id="perspectives">12. Perspectives d'amélioration</h1>
+<h1 class="flow" id="perspectives">12. Perspectives d'amélioration</h1>
 <ul>
   <li><b>Sécurité des clés</b> : signataire externe ou module matériel pour le compte émetteur ; émission
   soumise à plusieurs signatures ; un compte par agent.</li>
@@ -757,11 +775,11 @@ prototype.</p>
   maximal en transactions par seconde.</li>
 </ul>
 
-<h1 id="conclusion">13. Conclusion</h1>
+<div style="break-inside: avoid"><h1 class="flow" id="conclusion">13. Conclusion</h1>
 <p>Le prototype répond à la question posée. Un réseau Ethereum privé à trois nœuds suffit pour qu'un
 établissement publie l'empreinte de ses diplômes et qu'un tiers les vérifie seul, sans compte et sans
 frais. Les trois propriétés recherchées sont obtenues : un octet modifié est détecté, seul un compte
-autorisé peut émettre, et le recruteur ne dépend que de son propre nœud.</p>
+autorisé peut émettre, et le recruteur ne dépend que de son propre nœud.</p></div>
 <p>La comparaison expérimentale départage nettement les deux consensus pour cet usage. Proof of Authority
 donne des blocs réguliers toutes les 5 s, une confirmation en moins de 8 s, une charge CPU négligeable et
 un comportement prévisible en cas de partition, sans fourche observée. Proof of Work consomme un cœur par nœud, confirme en un
@@ -816,7 +834,17 @@ npm run gas                                     # gas pour N = 1, 10, 50, 100
 <h2 id="annexe-poa-partition">C. Journal de la partition en Clique</h2>
 <pre class="term">{{log results/poa/resilience.log | T3 — partition | T4 — Clique : arrêt d'UN}}</pre>
 
-<h2 id="annexe-unauth">D. Fichiers du dépôt</h2>
+<h2 id="annexe-captures">D. Captures d'écran complémentaires</h2>
+{{img captures/term-pow-noeuds.png | Terminal — les trois conteneurs en PoW : minage actif, numéro de bloc, difficulté courante | term}}
+{{img captures/poa-emission-individuelle.png | Application — émission individuelle d'un diplôme (PoA) | half}}
+{{img captures/poa-revocation.png | Application — révocation d'un diplôme avec motif (PoA) | half}}
+{{img captures/poa-scenario-2.png | Scénario 2 — PDF modifié d'un octet : Inconnu ou invalide | half}}
+{{img captures/poa-scenario-5.png | Scénario 5 — diplôme émis par lot, vérifié avec son fichier de preuve | half}}
+{{img captures/pow-scenario-1.png | Scénario 1 sur le réseau PoW (chainId 42) | half}}
+{{img captures/pow-scenario-3.png | Scénario 3 sur le réseau PoW (chainId 42) | half}}
+{{img captures/pow-emission-lot.png | Émission d'une promotion sur le réseau PoW (chainId 42) | half}}
+
+<h2 id="annexe-unauth">E. Fichiers du dépôt</h2>
 <table>
 <caption>Correspondance entre les livrables demandés et le dépôt</caption>
 <tr><th>Livrable</th><th>Emplacement</th></tr>
