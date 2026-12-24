@@ -66,7 +66,7 @@ try {
 async function showRole() {
   try {
     const ok = await ctx.registry.hasRole(await ctx.registry.ISSUER_ROLE(), $("from").value.trim());
-    $("role").textContent = ok ? "✔ Ce compte possède le rôle ISSUER." : "✖ Ce compte ne possède pas le rôle ISSUER : ses émissions seront rejetées.";
+    $("role").textContent = ok ? "Ce compte possède le rôle ISSUER." : "Ce compte ne possède pas le rôle ISSUER : ses émissions seront rejetées.";
   } catch { $("role").textContent = "Adresse invalide."; }
 }
 $("from").onchange = showRole;
@@ -96,7 +96,7 @@ $("pdfs").onchange = async () => {
   tree = null; $("root").textContent = "";
   if (docs.length > 1) {
     try { tree = buildTree(docs.map((d) => d.hash)); $("root").textContent = "Racine de Merkle calculée : " + tree.root; }
-    catch (e) { $("root").textContent = "✖ " + e.message; }
+    catch (e) { $("root").textContent = "ERREUR : " + e.message; }
   }
   $("single").disabled = docs.length !== 1 || !ctx;
   $("batch").disabled = !tree || !ctx;
@@ -108,19 +108,19 @@ $("single").onclick = async () => {
     const tx = await send("issueCertificate", docs[0].hash);
     log("issueLog", "Transaction envoyée : " + tx.hash);
     const rc = await tx.wait();
-    log("issueLog", "✔ Diplôme émis — bloc " + rc.blockNumber + ", gasUsed " + rc.gasUsed);
-  } catch (e) { log("issueLog", "✖ " + explain(e, ctx.registry)); }
+    log("issueLog", "OK : Diplôme émis — bloc " + rc.blockNumber + ", gasUsed " + rc.gasUsed);
+  } catch (e) { log("issueLog", "ERREUR : " + explain(e, ctx.registry)); }
 };
 
 $("batch").onclick = async () => {
   const label = $("label").value.trim();
-  if (!label) return log("issueLog", "✖ Indiquez un libellé de lot.", true);
+  if (!label) return log("issueLog", "ERREUR : Indiquez un libellé de lot.", true);
   log("issueLog", "Émission du lot « " + label + " » (" + docs.length + " diplômes)…", true);
   try {
     const tx = await send("issueBatch", batchIdOf(label), tree.root, docs.length);
     log("issueLog", "Transaction envoyée : " + tx.hash);
     const rc = await tx.wait();
-    log("issueLog", "✔ Racine enregistrée — bloc " + rc.blockNumber + ", gasUsed " + rc.gasUsed + "\nFichiers de preuve générés ci-dessous (un par diplômé).");
+    log("issueLog", "OK : Racine enregistrée — bloc " + rc.blockNumber + ", gasUsed " + rc.gasUsed + "\nFichiers de preuve générés ci-dessous (un par diplômé).");
     const ul = document.createElement("ul");
     for (const d of docs) {
       const pf = makeProofFile({ batchLabel: label, docHash: d.hash, proof: getProof(tree, d.hash), merkleRoot: tree.root, contractAddress: ctx.deployment.address, chainId: ctx.chainId, fileName: d.name, txHash: rc.hash });
@@ -129,7 +129,7 @@ $("batch").onclick = async () => {
       ul.append(li);
     }
     $("proofs").replaceChildren(ul);
-  } catch (e) { log("issueLog", "✖ " + explain(e, ctx.registry)); }
+  } catch (e) { log("issueLog", "ERREUR : " + explain(e, ctx.registry)); }
 };
 
 const canRevoke = () => { $("revoke").disabled = !$("rpdf").files.length || !$("reason").value.trim() || !ctx; };
@@ -147,8 +147,8 @@ $("revoke").onclick = async () => {
     } else tx = await send("revokeCertificate", docHash, $("reason").value.trim());
     log("revokeLog", "Transaction envoyée : " + tx.hash);
     const rc = await tx.wait();
-    log("revokeLog", "✔ Diplôme " + docHash + " révoqué — bloc " + rc.blockNumber + ", gasUsed " + rc.gasUsed);
-  } catch (e) { log("revokeLog", "✖ " + explain(e, ctx.registry)); }
+    log("revokeLog", "OK : Diplôme " + docHash + " révoqué — bloc " + rc.blockNumber + ", gasUsed " + rc.gasUsed);
+  } catch (e) { log("revokeLog", "ERREUR : " + explain(e, ctx.registry)); }
 };
 </script>
 </body>

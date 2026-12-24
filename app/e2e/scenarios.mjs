@@ -58,7 +58,7 @@ async function issuerPage() {
   await page.waitForFunction(() => document.getElementById("role").textContent.length > 0);
   return page;
 }
-const waitLog = (page, id) => page.waitForFunction((i) => /[✔✖]/.test(document.getElementById(i).textContent), id, { timeout: TX_TIMEOUT });
+const waitLog = (page, id) => page.waitForFunction((i) => /(OK|ERREUR) : /.test(document.getElementById(i).textContent), id, { timeout: TX_TIMEOUT });
 
 try {
   // --- Scénario 1 : émission par le nœud Université, vérification depuis le nœud Vérificateur
@@ -97,7 +97,7 @@ try {
   const log4 = await page.textContent("#issueLog");
   await page.screenshot({ path: path.join(shots, `${net}-scenario-4.png`), fullPage: true });
   await page.close();
-  const ok4 = log4.includes("✖") && log4.includes("AccessControlUnauthorizedAccount");
+  const ok4 = log4.includes("ERREUR") && log4.includes("AccessControlUnauthorizedAccount");
   results.push({ scenario: 4, title: "émission par un compte non autorisé", expected: "rejet AccessControlUnauthorizedAccount", verdict: log4.split("\n").pop(), ok: ok4 });
   console.log(`${ok4 ? "OK  " : "ECHEC"} scénario 4 — compte non autorisé : ${log4.split("\n").pop()}`);
 
