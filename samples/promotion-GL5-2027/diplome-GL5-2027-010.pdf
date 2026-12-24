@@ -1,0 +1,38 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>
+endobj
+4 0 obj
+<< /Length 502 >>
+stream
+BT /F1 20 Tf 72 760 Td (DIPLOME NATIONAL D'INGENIEUR \(SPECIMEN FICTIF\)) Tj ET
+BT /F1 13 Tf 72 726 Td (Etablissement : Institut fictif de demonstration) Tj ET
+BT /F1 13 Tf 72 699 Td (Specialite : Genie Logiciel - Promotion 2027) Tj ET
+BT /F1 16 Tf 72 672 Td (Decerne a : Omar Fictif) Tj ET
+BT /F1 12 Tf 72 642 Td (Numero de diplome : GL5-2027-010) Tj ET
+BT /F1 12 Tf 72 616 Td (Mention : Bien) Tj ET
+BT /F1 10 Tf 72 590 Td (Document genere pour le projet TP Blockchain - sans valeur officielle.) Tj ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000000794 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+891
+%%EOF

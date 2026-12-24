@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="/style.css">
+<script type="importmap">{ "imports": { "ethers": "/vendor/ethers.min.js" } }</script>
+<title>Délivrance des diplômes</title>
+</head>
+<body>
+<header><h1>Délivrance des diplômes</h1>
+<nav><a href="/">Accueil</a><a class="on" href="/issuer.html">Délivrance</a><a href="/verifier.html">Vérification</a></nav>
+<span class="net" id="net">connexion…</span></header>
+<main>
+<div class="card">
+  <h2>Compte émetteur</h2>
+  <p class="muted">Compte du nœud Université. Modifiez l'adresse pour tester un compte non autorisé (scénario 4).</p>
+  <input type="text" id="from" class="mono" spellcheck="false">
+  <div id="role" class="muted"></div>
+</div>
+
+<div class="card">
+  <h2>1. Émission</h2>
+  <label for="pdfs">Fichiers PDF des diplômes <span class="muted">(un seul = émission individuelle ; plusieurs = promotion)</span></label>
+  <input type="file" id="pdfs" accept="application/pdf,.pdf" multiple>
+  <table id="hashes" hidden><thead><tr><th>Fichier</th><th>Empreinte SHA-256</th></tr></thead><tbody></tbody></table>
+  <label for="label">Libellé du lot <span class="muted">(émission par lot ; non personnel, ex. GL5-2027)</span></label>
+  <input type="text" id="label" placeholder="GL5-2027">
+  <div id="root" class="muted"></div>
+  <button id="single" disabled>Émettre individuellement</button>
+  <button id="batch" disabled>Émettre la promotion (racine de Merkle)</button>
+  <div id="issueLog" class="log" hidden></div>
+  <div id="proofs"></div>
+</div>
+
+<div class="card">
+  <h2>2. Révocation</h2>
+  <label for="rpdf">Fichier PDF du diplôme à révoquer</label>
+  <input type="file" id="rpdf" accept="application/pdf,.pdf">
+  <label for="rproof">Fichier de preuve JSON <span class="muted">(obligatoire pour un diplôme émis par lot)</span></label>
+  <input type="file" id="rproof" accept="application/json,.json">
+  <label for="reason">Motif</label>
+  <input type="text" id="reason" placeholder="ex. erreur administrative">
+  <button id="revoke" class="danger" disabled>Révoquer ce diplôme</button>
+  <div id="revokeLog" class="log" hidden></div>
+</div>
+</main>
+<script type="module">
+import { $, connect, hashFileInput, downloadLink, explain } from "/common.mjs";
+import { buildTree, getProof } from "/lib/merkle.mjs";
+import { batchIdOf, makeProofFile } from "/lib/registry.mjs";
+
+let ctx, docs = [], tree = null;
+const log = (id, msg, reset) => { const el = $(id); el.hidden = false; el.textContent = (reset ? "" : el.textContent + "\n") + msg; };
+
+try {
+  ctx = await connect("universite");
+  $("from").value = ctx.cfg.issuerAccount;
+  await showRole();
+} catch (e) {
+  $("net").textContent = "nœud Université injoignable";
+  $("role").className = "err";
+  $("role").textContent = "Connexion impossible : " + e.message;
+}
+
+async function showRole() {
+  try {
+    const ok = await ctx.registry.hasRole(await ctx.registry.ISSUER_ROLE(), $("from").value.trim());
+    $("role").textContent = ok ? "✔ Ce compte possède le rôle ISSUER." : "✖ Ce compte ne possède pas le rôle ISSUER : ses émissions seront rejetées.";
+  } catch { $("role").textContent = "Adresse invalide."; }
+}
+$("from").onchange = showRole;
+
+// Contrat relié au compte choisi : la transaction est signée par le nœud (compte déverrouillé).
+const writer = async () => ctx.registry.connect(await ctx.provider.getSigner($("from").value.trim()));
+// Simulation préalable (eth_call au nom du compte choisi) : si le contrat refuse l'opération
+// (rôle manquant, double émission…), l'erreur du contrat est affichée et rien n'est envoyé.
+const send = async (fn, ...args) => {
+  await ctx.registry[fn].staticCall(...args, { from: $("from").value.trim() });
+  return (await writer())[fn](...args);
+};
+
+$("pdfs").onchange = async () => {
+  docs = [];
+  for (const f of $("pdfs").files) docs.push({ name: f.name, hash: await hashFileInput(f) });
+  const tb = $("hashes").tBodies[0];
+  tb.replaceChildren(...docs.map((d) => {
+    const tr = document.createElement("tr");
+    const a = document.createElement("td"); a.textContent = d.name;
+    const b = document.createElement("td"); const c = document.createElement("code"); c.textContent = d.hash; b.append(c);
+    tr.append(a, b);
+    return tr;
+  }));
+  $("hashes").hidden = !docs.length;
+  $("proofs").replaceChildren();
+  tree = null; $("root").textContent = "";
+  if (docs.length > 1) {
+    try { tree = buildTree(docs.map((d) => d.hash)); $("root").textContent = "Racine de Merkle calculée : " + tree.root; }
+    catch (e) { $("root").textContent = "✖ " + e.message; }
+  }
+  $("single").disabled = docs.length !== 1 || !ctx;
+  $("batch").disabled = !tree || !ctx;
+};
+
+$("single").onclick = async () => {
+  log("issueLog", "Émission individuelle de " + docs[0].name + "…", true);
+  try {
+    const tx = await send("issueCertificate", docs[0].hash);
+    log("issueLog", "Transaction envoyée : " + tx.hash);
+    const rc = await tx.wait();
+    log("issueLog", "✔ Diplôme émis — bloc " + rc.blockNumber + ", gasUsed " + rc.gasUsed);
+  } catch (e) { log("issueLog", "✖ " + explain(e, ctx.registry)); }
+};
+
+$("batch").onclick = async () => {
+  const label = $("label").value.trim();
+  if (!label) return log("issueLog", "✖ Indiquez un libellé de lot.", true);
+  log("issueLog", "Émission du lot « " + label + " » (" + docs.length + " diplômes)…", true);
+  try {
+    const tx = await send("issueBatch", batchIdOf(label), tree.root, docs.length);
+    log("issueLog", "Transaction envoyée : " + tx.hash);
+    const rc = await tx.wait();
+    log("issueLog", "✔ Racine enregistrée — bloc " + rc.blockNumber + ", gasUsed " + rc.gasUsed + "\nFichiers de preuve générés ci-dessous (un par diplômé).");
+    const ul = document.createElement("ul");
+    for (const d of docs) {
+      const pf = makeProofFile({ batchLabel: label, docHash: d.hash, proof: getProof(tree, d.hash), merkleRoot: tree.root, contractAddress: ctx.deployment.address, chainId: ctx.chainId, fileName: d.name, txHash: rc.hash });
+      const li = document.createElement("li");
+      li.append(downloadLink(d.name.replace(/\.pdf$/i, "") + ".proof.json", pf));
+      ul.append(li);
+    }
+    $("proofs").replaceChildren(ul);
+  } catch (e) { log("issueLog", "✖ " + explain(e, ctx.registry)); }
+};
+
+const canRevoke = () => { $("revoke").disabled = !$("rpdf").files.length || !$("reason").value.trim() || !ctx; };
+$("rpdf").onchange = canRevoke;
+$("reason").oninput = canRevoke;
+
+$("revoke").onclick = async () => {
+  log("revokeLog", "Révocation…", true);
+  try {
+    const docHash = await hashFileInput($("rpdf").files[0]);
+    let tx;
+    if ($("rproof").files.length) {
+      const p = JSON.parse(await $("rproof").files[0].text());
+      tx = await send("revokeBatchCertificate", p.batchId, docHash, p.proof, $("reason").value.trim());
+    } else tx = await send("revokeCertificate", docHash, $("reason").value.trim());
+    log("revokeLog", "Transaction envoyée : " + tx.hash);
+    const rc = await tx.wait();
+    log("revokeLog", "✔ Diplôme " + docHash + " révoqué — bloc " + rc.blockNumber + ", gasUsed " + rc.gasUsed);
+  } catch (e) { log("revokeLog", "✖ " + explain(e, ctx.registry)); }
+};
+</script>
+</body>
+</html>

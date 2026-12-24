@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "batchId": "0xb227525c4d52a922fac0f3f22e317b186f4924cc0e3fb068b9b709f3f6db5b99",
+  "batchLabel": "GL5-2027",
+  "docHash": "0x725aa39b3b2c86c061a77653b1d61b58b0d1e14e277986b833fe622194117096",
+  "proof": [
+    "0x0ca328e5e353161889d13b48b29707f58f9338c2508a7b974279073daad781f1",
+    "0x3019ec23357a384e8398ed135e0be6811887be3ad6e023fa8a092625b18c70e6",
+    "0x0e7bf98210278fa6380e51e7a8494de4fbfdd27e5848c634c6fb46df7c37a25a",
+    "0x2a2cbc777363295eb4f3045b73b59d82d28c9eaad0ba14173edb4450de87954d"
+  ],
+  "merkleRoot": "0x66a939f1095774e2695ff7d6f94e6c75248e2973339310d80add9265d702e60a",
+  "contractAddress": "0x07889Bf693B5c00CbEe42822704f163DCB1F66a9",
+  "chainId": 42,
+  "hashAlgorithm": "SHA-256",
+  "leafConvention": "keccak256(keccak256(abi.encode(bytes32 docHash)))",
+  "pairConvention": "keccak256(sorted(a,b)) — OpenZeppelin MerkleProof",
+  "fileName": "diplome-GL5-2027-005.pdf",
+  "txHash": "0xa6b97f10de7991fdede81e7a7b3406bdfe318402ef72b9aab06d963a2e60cf99"
+}

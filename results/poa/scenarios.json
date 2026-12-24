@@ -1,0 +1,54 @@
+{
+  "network": "poa",
+  "chainId": 43,
+  "date": "2026-12-24T19:19:35.844Z",
+  "results": [
+    {
+      "scenario": 1,
+      "title": "diplôme émis par l'Université, vérifié sur le nœud Vérificateur",
+      "expected": "VALIDE",
+      "verdict": "VALIDE",
+      "detail": "Le diplôme correspond à un enregistrement de la blockchain et n'est pas révoqué.",
+      "ok": true
+    },
+    {
+      "scenario": 2,
+      "title": "PDF modifié (un octet ajouté)",
+      "expected": "INCONNU",
+      "verdict": "INCONNU",
+      "detail": "Aucune empreinte enregistrée ne correspond à ce fichier (document modifié ou jamais émis).",
+      "ok": true
+    },
+    {
+      "scenario": 3,
+      "title": "diplôme révoqué",
+      "expected": "REVOQUE",
+      "verdict": "REVOQUE",
+      "detail": "Le diplôme a été identifié, mais sa révocation est enregistrée sur la blockchain.",
+      "ok": true
+    },
+    {
+      "scenario": 4,
+      "title": "émission par un compte non autorisé",
+      "expected": "rejet AccessControlUnauthorizedAccount",
+      "verdict": "✖ Transaction rejetée par le contrat : AccessControlUnauthorizedAccount(0xE81c4D878767CeCa2FD7c7b91772a777dB79fc6A, 0x114e74f6ea3bd819998f78687bfcb11b140da08e9b7d222fa9c1f1ba1f2aa122)",
+      "ok": true
+    },
+    {
+      "scenario": 5,
+      "title": "diplôme émis par lot (10 preuves JSON générées)",
+      "expected": "VALIDE",
+      "verdict": "VALIDE",
+      "detail": "Le diplôme correspond à un enregistrement de la blockchain et n'est pas révoqué.",
+      "ok": true
+    },
+    {
+      "scenario": 6,
+      "title": "preuve de Merkle modifiée (un caractère)",
+      "expected": "INCONNU",
+      "verdict": "INCONNU",
+      "detail": "Preuve de Merkle incorrecte : elle ne relie pas ce diplôme à la racine du lot.",
+      "ok": true
+    }
+  ]
+}

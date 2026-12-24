@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="/style.css">
+<script type="importmap">{ "imports": { "ethers": "/vendor/ethers.min.js" } }</script>
+<title>Registre des diplômes</title>
+</head>
+<body>
+<header><h1>Registre des diplômes — blockchain privée</h1>
+<nav><a class="on" href="/">Accueil</a><a href="/issuer.html">Délivrance (Scolarité)</a><a href="/verifier.html">Vérification (Recruteur)</a></nav></header>
+<main>
+<div class="grid2">
+  <div class="card"><h2>A. Délivrance des diplômes</h2>
+    <p>Pour l'établissement. Calcule l'empreinte SHA-256 des PDF, émet un diplôme seul ou une promotion entière (racine de Merkle), génère un fichier de preuve JSON par diplômé, et révoque un diplôme.</p>
+    <p class="muted">Transactions envoyées au nœud Université (HTTP-RPC 8042), signées par le compte ISSUER du nœud.</p>
+    <a href="/issuer.html"><button>Ouvrir la délivrance</button></a></div>
+  <div class="card"><h2>B. Vérification des diplômes</h2>
+    <p>Pour un recruteur. Sélectionne le PDF reçu (et la preuve JSON s'il vient d'un lot) : le résultat est Valide, Révoqué, ou Inconnu / invalide.</p>
+    <p class="muted">Lecture seule (<code>eth_call</code>) sur le nœud Vérificateur (HTTP-RPC 8044) : ni compte, ni transaction, ni gas.</p>
+    <a href="/verifier.html"><button>Ouvrir la vérification</button></a></div>
+</div>
+<div class="card"><p class="muted">Les fichiers PDF ne quittent jamais le navigateur : seule leur empreinte est calculée localement puis comparée au registre.</p></div>
+</main>
+</body>
+</html>

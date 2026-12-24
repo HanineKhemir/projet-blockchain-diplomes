@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="/style.css">
+<script type="importmap">{ "imports": { "ethers": "/vendor/ethers.min.js" } }</script>
+<title>Vérification d'un diplôme</title>
+</head>
+<body>
+<header><h1>Vérification d'un diplôme</h1>
+<nav><a href="/">Accueil</a><a href="/issuer.html">Délivrance</a><a class="on" href="/verifier.html">Vérification</a></nav>
+<span class="net" id="net">connexion…</span></header>
+<main>
+<div class="card">
+  <h2>Vérifier un diplôme reçu</h2>
+  <p class="muted">Aucun compte blockchain n'est nécessaire. Le PDF reste sur votre poste : seule son empreinte SHA-256 est calculée.</p>
+  <label for="pdf">1. Fichier PDF du diplôme</label>
+  <input type="file" id="pdf" accept="application/pdf,.pdf">
+  <label for="proof">2. Fichier de preuve JSON <span class="muted">(uniquement si le diplôme a été émis par lot)</span></label>
+  <input type="file" id="proof" accept="application/json,.json">
+  <button id="go" disabled>Lancer la vérification</button>
+  <div id="result"></div>
+</div>
+</main>
+<script type="module">
+import { $, connect, hashFileInput, date } from "/common.mjs";
+import { verifyDocument } from "/lib/registry.mjs";
+
+const TITLES = { VALIDE: "✔ Valide", REVOQUE: "⚠ Révoqué", INCONNU: "✖ Inconnu ou invalide" };
+const TEXT = {
+  VALIDE: "Le diplôme correspond à un enregistrement de la blockchain et n'est pas révoqué.",
+  REVOQUE: "Le diplôme a été identifié, mais sa révocation est enregistrée sur la blockchain.",
+};
+let ctx;
+try {
+  ctx = await connect("verificateur");
+} catch (e) {
+  $("net").textContent = "nœud Vérificateur injoignable";
+  const p = document.createElement("p");
+  p.className = "err";
+  p.textContent = "Connexion impossible au nœud Vérificateur : " + e.message;
+  $("result").replaceChildren(p);
+}
+
+$("pdf").onchange = () => { $("go").disabled = !$("pdf").files.length || !ctx; $("result").replaceChildren(); };
+$("proof").onchange = () => { $("result").replaceChildren(); };
+
+const code = (text) => { const c = document.createElement("code"); c.textContent = text; return c; };
+
+$("go").onclick = async () => {
+  const box = $("result");
+  box.textContent = "Vérification…";
+  try {
+    const docHash = await hashFileInput($("pdf").files[0]);
+    let proofFile = null;
+    if ($("proof").files.length) {
+      try { proofFile = JSON.parse(await $("proof").files[0].text()); }
+      catch { proofFile = { proof: null }; } // fichier illisible -> preuve mal formée
+    }
+    const r = await verifyDocument(ctx.registry, ctx.chainId, docHash, proofFile);
+    const rows = [["Empreinte SHA-256", code(docHash)], ["Mode", r.mode === "lot" ? "émission par lot (preuve de Merkle)" : "émission individuelle"]];
+    if (r.batchLabel) rows.push(["Lot", r.batchLabel + " — " + r.batchSize + " diplômes"]);
+    if (r.merkleRoot) rows.push(["Racine de Merkle (on-chain)", code(r.merkleRoot)]);
+    if (r.verdict !== "INCONNU") rows.push(["Émetteur", code(r.issuer)], ["Émis le", date(r.issuedAt)]);
+    if (r.verdict === "REVOQUE") rows.push(["Révoqué le", date(r.revokedAt)], ["Motif", r.reason]);
+
+    const div = document.createElement("div");
+    div.className = "verdict " + r.verdict;
+    div.dataset.verdict = r.verdict;
+    const h3 = document.createElement("h3"); h3.textContent = TITLES[r.verdict];
+    const why = document.createElement("div"); why.textContent = r.detail || TEXT[r.verdict];
+    const dl = document.createElement("dl");
+    for (const [k, v] of rows) {
+      const dt = document.createElement("dt"); dt.textContent = k;
+      const dd = document.createElement("dd"); dd.append(v);
+      dl.append(dt, dd);
+    }
+    div.append(h3, why, dl);
+    box.replaceChildren(div);
+  } catch (e) {
+    const p = document.createElement("p");
+    p.className = "err";
+    p.textContent = "Erreur : " + (e.shortMessage || e.message);
+    box.replaceChildren(p);
+  }
+};
+</script>
+</body>
+</html>
