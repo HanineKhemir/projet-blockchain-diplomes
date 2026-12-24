@@ -28,7 +28,7 @@ Geth n'a pas besoin d'être installé sur la machine : il tourne dans les conten
 Pourquoi 1.11.6 : le PoW (Ethash) est retiré à partir de Geth 1.12 et la signature Clique à partir de Geth 1.14.
 
 ```bash
-git clone https://github.com/HanineKhemir1/projet-blockchain-diplomes.git && cd projet-blockchain-diplomes
+git clone https://github.com/HanineKhemir/projet-blockchain-diplomes.git && cd projet-blockchain-diplomes
 npm install
 ```
 
