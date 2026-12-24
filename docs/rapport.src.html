@@ -26,7 +26,8 @@ td { border: 1px solid #cfd5df; padding: 4px 6px; vertical-align: top; }
 td.r, th.r { text-align: right; }
 tr:nth-child(even) td { background: #f7f9fc; }
 figure { margin: 10px 0 12px; text-align: center; break-inside: avoid; }
-figure img { max-width: 100%; border: 1px solid #dde1e8; }
+figure img { max-width: 100%; max-height: 205mm; border: 1px solid #dde1e8; }
+th code { background: transparent; color: #fff; }
 figure.half img { max-width: 72%; }
 figcaption { font-size: 8.6pt; color: #444; margin-top: 4px; }
 .note { border-left: 3px solid #1f5fbf; background: #f1f6fd; padding: 6px 10px; margin: 8px 0 10px; font-size: 9.6pt; }
@@ -178,11 +179,11 @@ smart contract unique, répliqué sur chaque nœud.</p>
   <text x="595" y="31" text-anchor="middle" font-size="12" font-weight="bold">Recruteur (vérificateur)</text>
   <text x="595" y="49" text-anchor="middle" font-size="10.5" fill="#444">PDF reçu → SHA-256 → verify (eth_call)</text>
   <line x1="165" y1="62" x2="165" y2="128" stroke="#555" marker-end="url(#a)"/>
-  <text x="172" y="98" font-size="10" fill="#444">application web, HTTP-RPC 8042</text>
+  <text x="172" y="90" font-size="10" fill="#444">application web, HTTP-RPC 8042</text>
   <line x1="595" y1="62" x2="595" y2="128" stroke="#555" marker-end="url(#a)"/>
-  <text x="588" y="98" font-size="10" fill="#444" text-anchor="end">application web, HTTP-RPC 8044</text>
+  <text x="588" y="90" font-size="10" fill="#444" text-anchor="end">application web, HTTP-RPC 8044</text>
   <rect x="20" y="112" width="720" height="208" rx="8" fill="#eef1f6" stroke="#b9c1cf"/>
-  <text x="380" y="106" text-anchor="middle" font-size="10.5" fill="#444">Réseau Ethereum privé — genesis commun — Geth 1.11.6 — --nodiscover + pairs statiques</text>
+  <text x="380" y="316" text-anchor="middle" font-size="10" fill="#444">Réseau Ethereum privé — genesis commun — Geth 1.11.6 — --nodiscover + pairs statiques</text>
   <g font-size="11.5">
     <rect x="50" y="130" width="230" height="74" rx="6" fill="#fff" stroke="#8a94a6"/>
     <text x="165" y="150" text-anchor="middle" font-weight="bold">Nœud Université</text>
@@ -199,11 +200,11 @@ smart contract unique, répliqué sur chaque nœud.</p>
   </g>
   <text x="290" y="171" text-anchor="middle" font-size="9" fill="#666">P2P</text>
   <text x="470" y="171" text-anchor="middle" font-size="9" fill="#666">P2P</text>
-  <rect x="50" y="232" width="660" height="72" rx="6" fill="#dfeaf9" stroke="#1f5fbf" stroke-width="1.5"/>
-  <text x="380" y="253" text-anchor="middle" font-size="12" font-weight="bold">Smart contract CertificateRegistry — répliqué sur chaque nœud</text>
-  <text x="380" y="271" text-anchor="middle" font-size="10.5">issueCertificate · issueBatch · revokeCertificate · revokeBatchCertificate (rôle ISSUER)</text>
-  <text x="380" y="288" text-anchor="middle" font-size="10.5">verifyCertificate · verifyBatchCertificate · getBatch (view : lecture libre, sans gas)</text>
-  <g stroke="#8a94a6" stroke-dasharray="3 3"><line x1="165" y1="204" x2="165" y2="232"/><line x1="380" y1="204" x2="380" y2="232"/><line x1="595" y1="204" x2="595" y2="232"/></g>
+  <rect x="50" y="228" width="660" height="72" rx="6" fill="#dfeaf9" stroke="#1f5fbf" stroke-width="1.5"/>
+  <text x="380" y="249" text-anchor="middle" font-size="12" font-weight="bold">Smart contract CertificateRegistry — répliqué sur chaque nœud</text>
+  <text x="380" y="267" text-anchor="middle" font-size="10.5">issueCertificate · issueBatch · revokeCertificate · revokeBatchCertificate (rôle ISSUER)</text>
+  <text x="380" y="284" text-anchor="middle" font-size="10.5">verifyCertificate · verifyBatchCertificate · getBatch (view : lecture libre, sans gas)</text>
+  <g stroke="#8a94a6" stroke-dasharray="3 3"><line x1="165" y1="204" x2="165" y2="228"/><line x1="380" y1="204" x2="380" y2="228"/><line x1="595" y1="204" x2="595" y2="228"/></g>
   <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#555"/></marker></defs>
 </svg>
 <figcaption>Figure 1 — Architecture : trois nœuds, un registre partagé</figcaption>
@@ -216,10 +217,13 @@ smart contract unique, répliqué sur chaque nœud.</p>
 <tr><td>Université</td><td>établissement émetteur</td><td><code>{{= acc.universite.address }}</code></td><td>mineur ; compte déverrouillé pour l'application de délivrance</td><td>signataire ; compte déverrouillé</td><td><code>ISSUER</code></td></tr>
 <tr><td>Ministère</td><td>organisme de contrôle</td><td><code>{{= acc.ministere.address }}</code></td><td>mineur indépendant</td><td>signataire</td><td>aucun</td></tr>
 <tr><td>Vérificateur</td><td>recruteur</td><td><code>{{= acc.verificateur.address }}</code></td><td>mineur ; répond aux lectures</td><td>signataire ; répond aux lectures</td><td>aucun</td></tr>
-<tr><td>(hors nœud)</td><td>administrateur</td><td><code>{{= acc.admin.address }}</code></td><td colspan="2">déploie le contrat ; sa clé reste sur le poste d'administration</td><td><code>ADMIN</code></td></tr>
+<tr><td>(hors nœud)</td><td>administrateur</td><td><code>{{= acc.admin.address }}</code></td><td colspan="2">déploie le contrat ; son compte n'est importé dans le keystore d'aucun nœud</td><td><code>ADMIN</code></td></tr>
 </table>
 <p>Le compte qui déploie et administre le contrat est distinct du compte qui émet. La clé d'administration
-ne sert qu'à accorder ou retirer le rôle <code>ISSUER</code> ; elle n'est pas présente sur les nœuds.</p>
+ne sert qu'à accorder ou retirer le rôle <code>ISSUER</code>. Aucun nœud ne l'importe ni ne la déverrouille :
+elle est utilisée par Hardhat sur le poste d'administration. Dans le prototype, le dossier des clés de
+démonstration est toutefois monté en lecture dans les conteneurs ; en production, chaque nœud ne devrait
+recevoir que sa propre clé.</p>
 
 <h2 id="arch-flux">3.3 Flux</h2>
 <p><b>Délivrance.</b> La scolarité sélectionne les PDF dans l'application. Le navigateur calcule les
@@ -436,8 +440,8 @@ fictive de 12 diplômes sont dans <code>proofs/</code>.</p>
   (avec la raison).</li>
 </ol>
 <p>Le verdict vient toujours du contrat. Les contrôles locaux ne servent qu'à donner un message précis.
-Tous les appels sont des <code>eth_call</code> adressés au nœud Vérificateur : ce nœud n'expose aucun compte
-à l'application et le recruteur ne dépense aucun gas.</p>
+Tous les appels sont des <code>eth_call</code> adressés au nœud Vérificateur : l'application n'utilise aucun
+compte et le recruteur ne dépense aucun gas.</p>
 
 <h1 id="tests">8. Tests fonctionnels</h1>
 <h2 id="tests-unitaires">8.1 Tests unitaires du contrat</h2>
@@ -459,8 +463,17 @@ les huit cas demandés par le sujet, repérés T1 à T8, et des cas supplémenta
 caractère <code>view</code> des fonctions de vérification, les cas d'erreur de la révocation, la révocation
 d'un seul diplôme d'un lot (les neuf autres restent valides), le refus d'un nœud interne présenté comme
 une feuille et l'identité de convention avec <code>@openzeppelin/merkle-tree</code>.</p>
-<pre class="term">{{log results/gas-report.txt | Solc version | Deployments}}</pre>
-<p>Le tableau ci-dessus est la sortie de <code>hardhat-gas-reporter</code> pendant l'exécution des tests.</p>
+<table>
+<caption>Gas par fonction, relevé par hardhat-gas-reporter pendant les tests (results/gas-report.txt)</caption>
+<tr><th>Fonction</th><th class="r">Minimum</th><th class="r">Maximum</th><th class="r">Moyenne</th><th class="r">Appels</th></tr>
+<tr><td><code>issueCertificate</code></td><td class="r">—</td><td class="r">—</td><td class="r">48 727</td><td class="r">8</td></tr>
+<tr><td><code>issueBatch</code></td><td class="r">—</td><td class="r">—</td><td class="r">72 411</td><td class="r">3</td></tr>
+<tr><td><code>revokeCertificate</code></td><td class="r">75 741</td><td class="r">75 981</td><td class="r">75 885</td><td class="r">4</td></tr>
+<tr><td><code>revokeBatchCertificate</code></td><td class="r">—</td><td class="r">—</td><td class="r">81 706</td><td class="r">2</td></tr>
+<tr><td><code>grantRole</code></td><td class="r">—</td><td class="r">—</td><td class="r">51 507</td><td class="r">1</td></tr>
+<tr><td><code>revokeRole</code></td><td class="r">—</td><td class="r">—</td><td class="r">29 498</td><td class="r">1</td></tr>
+<tr><td>Déploiement du contrat</td><td class="r">—</td><td class="r">—</td><td class="r">1 175 777</td><td class="r"></td></tr>
+</table>
 
 <h2 id="tests-scenarios">8.2 Scénarios de validation</h2>
 <p>Les huit scénarios du sujet ont été joués sur les deux réseaux. Les scénarios 1 à 6 sont joués dans
@@ -612,8 +625,8 @@ réseau. Les transactions de test sont signées hors ligne puis injectées par
 <caption>Résultats des tests de résilience</caption>
 <tr><th>Test</th><th>PoW (Ethash)</th><th>PoA (Clique)</th></tr>
 <tr><td>T1 — arrêt du Vérificateur pendant 60 s</td><td>3 blocs produits par les deux mineurs restants ; resynchronisation en 10 s après redémarrage</td><td>12 blocs produits, rythme inchangé ; resynchronisation en 9 s</td></tr>
-<tr><td>T2 — Ministère isolé pendant 60 s</td><td>Les deux côtés minent. Le Ministère seul atteint le bloc 198, les deux autres le bloc 196. À la reconnexion, les trois nœuds convergent en 6 s vers la chaîne du Ministère.</td><td>Le Ministère produit un seul bloc (129) puis s'arrête ; les deux autres continuent jusqu'au bloc 141. Convergence en 6 s ; le bloc 129 isolé est abandonné.</td></tr>
-<tr><td>T3 — Vérificateur isolé pendant 60 s</td><td>2 blocs côté majoritaire, 1 bloc côté isolé ; hash différents au bloc 200. Convergence en 26 s. Geth journalise une réorganisation : 1 bloc abandonné, 2 ajoutés.</td><td>14 blocs côté majoritaire, aucun côté isolé. Convergence immédiate, sans réorganisation.</td></tr>
+<tr><td>T2 — Ministère isolé pendant 60 s</td><td>Les deux côtés minent. Le Ministère seul atteint le bloc 198, les deux autres le bloc 196. À la reconnexion, les trois nœuds convergent en 6 s vers la chaîne du Ministère.</td><td>Le Ministère reste au bloc 129 et ne produit aucun bloc ; les deux autres continuent jusqu'au bloc 141. Rattrapage en 6 s, sans réorganisation (le bloc 129 a le même hash sur les trois nœuds).</td></tr>
+<tr><td>T3 — Vérificateur isolé pendant 60 s</td><td>2 blocs côté majoritaire, 1 bloc côté isolé ; hash différents au bloc 200. Convergence en 26 s. Geth journalise une réorganisation : 1 bloc abandonné, 2 ajoutés.</td><td>14 blocs côté majoritaire, aucun côté isolé. Rattrapage immédiat, sans réorganisation.</td></tr>
 <tr><td>T3 — transaction A (côté majoritaire)</td><td>incluse au bloc 200, inchangée après reconnexion</td><td>incluse au bloc 145, inchangée</td></tr>
 <tr><td>T3 — transaction B (côté isolé)</td><td>incluse au bloc 200 de la chaîne isolée, puis <b>annulée</b> par la réorganisation et réincluse au bloc 205 de la chaîne commune</td><td>reste en attente dans le <code>txpool</code> du nœud isolé, puis incluse au bloc 157 après reconnexion</td></tr>
 <tr><td>T4 — un signataire arrêté</td><td>sans objet</td><td>12 blocs en 60 s, intervalles de 5 s : la production continue</td></tr>
@@ -645,12 +658,13 @@ méritent d'être soulignées.</p>
   émission comme acquise.</li>
 </ul>
 <p><b>Partition en Clique (scénario 8).</b> Le côté minoritaire ne peut pas faire avancer la chaîne : un
-signataire ne peut signer qu'un bloc sur deux. Selon qu'il a signé récemment ou non, le nœud isolé produit
-au plus un bloc (test T2) ou aucun (test T3), puis s'arrête avec le message
-<code>signed recently, must wait for others</code>. Les transactions qu'il reçoit restent en attente. Le
-côté majoritaire continue normalement. À la reconnexion, le nœud isolé rattrape la chaîne commune ; au
-plus un bloc est abandonné. La fenêtre pendant laquelle une information fausse peut être lue sur le nœud
-isolé est donc limitée à ce bloc.</p>
+signataire ne peut signer qu'un bloc sur deux. Dans nos deux essais (T2 et T3), le nœud isolé n'a produit
+aucun bloc ; Geth journalise alors <code>signed recently, must wait for others</code>. Les transactions
+qu'il reçoit restent en attente dans son <code>txpool</code>. Le côté majoritaire continue normalement. À la
+reconnexion, le nœud isolé rattrape la chaîne commune sans réorganisation. D'après la règle de Clique, un
+signataire isolé qui n'a pas signé le dernier bloc pourrait encore en sceller un seul avant de se
+bloquer ; nous n'avons pas observé ce cas. Le nœud isolé répond donc avec un état ancien, mais pas avec un
+état qui sera annulé.</p>
 <p><b>Arrêt de signataires.</b> Avec deux signataires sur trois, le rythme de 5 s est conservé. Les
 difficultés relevées (suite de 1 et de 2) montrent que des blocs sont signés hors tour : le signataire
 dont ce n'est pas le tour attend un délai aléatoire inférieur à la seconde avant de signer, ce que
@@ -661,7 +675,7 @@ la vérification des diplômes, reste possible sur un nœud arrêté de produire
 <caption>Synthèse de la comparaison</caption>
 <tr><th>Critère</th><th>PoW (Ethash)</th><th>PoA (Clique)</th></tr>
 <tr><td>Temps de bloc</td><td>aléatoire, autour de 13 s</td><td>régulier, 5 s (paramétrable)</td></tr>
-<tr><td>Confirmation</td><td>imprévisible ; non définitive</td><td>bornée ; fourches limitées à un bloc</td></tr>
+<tr><td>Confirmation</td><td>imprévisible ; non définitive</td><td>bornée ; aucune fourche observée</td></tr>
 <tr><td>CPU</td><td>un cœur par mineur, en permanence</td><td>négligeable</td></tr>
 <tr><td>Partition</td><td>deux chaînes, réorganisation, transactions annulées puis rejouées</td><td>le côté minoritaire s'arrête</td></tr>
 <tr><td>Tolérance aux pannes (3 nœuds)</td><td>continue avec un seul mineur, plus lentement</td><td>continue avec deux signataires, s'arrête avec un seul</td></tr>
@@ -674,17 +688,17 @@ la vérification des diplômes, reste possible sur un nœud arrêté de produire
 divulgation d'information (I), déni de service (D), élévation de privilège (E). Le tableau reprend les huit
 menaces citées par le sujet ; les protections « existantes » sont celles réellement présentes dans le
 prototype.</p>
-<table style="font-size:8.1pt">
+<table style="font-size:8.1pt; break-inside:auto">
 <caption>Analyse des menaces selon STRIDE</caption>
 <tr><th style="width:15%">Menace</th><th style="width:7%">STRIDE</th><th style="width:22%">Conséquences</th><th style="width:28%">Protections existantes</th><th style="width:28%">Améliorations envisageables</th></tr>
 <tr><td>Falsification d'un diplôme (création d'un faux)</td><td>S, T</td><td>Un faux diplôme est présenté à un recruteur comme authentique.</td><td>L'empreinte du faux n'est pas dans le registre : verdict « Inconnu ». Seul un compte ISSUER peut inscrire une empreinte (tests T3, scénario 4).</td><td>Publier l'adresse du contrat et le <code>chainId</code> par un canal officiel de l'établissement, pour qu'un faussaire ne puisse pas diriger le recruteur vers un faux registre.</td></tr>
 <tr><td>Modification d'un fichier PDF</td><td>T</td><td>Mention, nom ou date altérés sur un vrai diplôme.</td><td>SHA-256 : un octet modifié change l'empreinte (scénario 2). Pour un lot, l'empreinte doit de plus correspondre à la preuve.</td><td>Aucune protection contre un PDF visuellement différent mais d'empreinte identique n'est nécessaire (résistance aux collisions de SHA-256). Prévoir la migration de fonction de hachage à long terme.</td></tr>
-<tr><td>Vol de la clé privée de l'émetteur</td><td>S, E</td><td>L'attaquant émet et révoque au nom de l'université.</td><td>L'ADMIN, dont la clé n'est pas sur les nœuds, peut retirer le rôle ISSUER (<code>revokeRole</code>). Toutes les émissions sont tracées par événement avec l'adresse de l'émetteur.</td><td>Dans le prototype, le compte est déverrouillé sur le nœud avec un mot de passe versionné : à remplacer par un signataire externe (Clef, HSM) ou un portefeuille multi-signatures. Rotation régulière des clés. Les diplômes émis pendant la compromission doivent être révoqués un par un : prévoir une révocation par lot ou par période.</td></tr>
+<tr><td>Vol de la clé privée de l'émetteur</td><td>S, E</td><td>L'attaquant émet et révoque au nom de l'université.</td><td>L'ADMIN, dont le compte n'est importé sur aucun nœud, peut retirer le rôle ISSUER (<code>revokeRole</code>). Toutes les émissions sont tracées par événement avec l'adresse de l'émetteur.</td><td>Dans le prototype, le compte est déverrouillé sur le nœud avec un mot de passe versionné : à remplacer par un signataire externe (Clef, HSM) ou un portefeuille multi-signatures. Rotation régulière des clés. Les diplômes émis pendant la compromission doivent être révoqués un par un : prévoir une révocation par lot ou par période.</td></tr>
 <tr><td>Émission frauduleuse de diplômes (par un initié autorisé)</td><td>R, E</td><td>Un agent habilité émet un diplôme non mérité.</td><td>Non-répudiation : chaque émission est une transaction signée, horodatée et conservée par les trois nœuds, dont celui du Ministère. La révocation motivée permet de corriger.</td><td>Séparer les tâches : émission soumise à deux signatures (scolarité et direction), ou validation par le Ministère avant que le lot ne devienne valide. Un compte ISSUER par agent plutôt qu'un compte partagé.</td></tr>
 <tr><td>Révocation non autorisée</td><td>T, E, D</td><td>Des diplômes valides apparaissent comme révoqués.</td><td>Révocation réservée au rôle ISSUER (test dédié). Pour un lot, la preuve de Merkle est exigée. Motif obligatoire et événement <code>CertificateRevoked</code> avec l'auteur.</td><td>La révocation est définitive dans le prototype : ajouter une procédure de rétablissement réservée à l'ADMIN. Distinguer un rôle REVOKER du rôle ISSUER.</td></tr>
 <tr><td>Indisponibilité d'un nœud</td><td>D</td><td>Émission ou vérification impossibles.</td><td>Chaque acteur a son nœud et une copie complète du registre : le recruteur ne dépend pas de l'université. PoA : tolère l'arrêt d'un signataire sur trois (T4). Resynchronisation automatique en 10 s environ (T1).</td><td>Davantage de signataires (cinq tolèrent deux pannes). Plusieurs nœuds de lecture pour les recruteurs. Supervision et redémarrage automatique.</td></tr>
 <tr><td>Problèmes de synchronisation (partition, fourche)</td><td>T, D</td><td>Un nœud isolé donne une réponse périmée, ou une émission confirmée est annulée par une réorganisation (observé en PoW, T3).</td><td>Convergence automatique à la reconnexion dans les deux configurations. En Clique, le côté minoritaire cesse de produire des blocs.</td><td>L'application devrait afficher l'âge du dernier bloc et le nombre de pairs du nœud interrogé, et refuser de conclure si le nœud est isolé. En PoW, attendre plusieurs confirmations avant de remettre le diplôme.</td></tr>
-<tr><td>Accès non autorisé aux données ou aux interfaces RPC</td><td>I, E, D</td><td>Lecture du registre par un tiers ; envoi de transactions depuis un compte déverrouillé ; saturation du nœud.</td><td>Le registre ne contient aucune donnée personnelle : empreintes et racines seulement. RPC lié à l'interface locale de l'hôte (127.0.0.1). API HTTP limitées à <code>eth,net,web3</code> ; <code>admin</code>, <code>personal</code>, <code>txpool</code>, <code>clique</code> accessibles seulement par IPC. Réseau fermé (<code>--nodiscover</code>, pairs statiques).</td><td>Le compte ISSUER déverrouillé accepte <code>eth_sendTransaction</code> de quiconque atteint le port 8042 : c'est la principale faiblesse du prototype. Placer le RPC derrière un proxy authentifié (TLS, jetons), restreindre <code>--http.corsdomain</code> et <code>--http.vhosts</code> (aujourd'hui « * »), supprimer le déverrouillage. Nœud de lecture séparé pour les recruteurs.</td></tr>
+<tr><td>Accès non autorisé aux données ou aux interfaces RPC</td><td>I, E, D</td><td>Lecture du registre par un tiers ; envoi de transactions depuis un compte déverrouillé ; saturation du nœud.</td><td>Le registre ne contient aucune donnée personnelle : empreintes et racines seulement. RPC lié à l'interface locale de l'hôte (127.0.0.1). API HTTP limitées à <code>eth,net,web3</code> ; <code>admin</code>, <code>personal</code>, <code>txpool</code>, <code>clique</code> accessibles seulement par IPC. Réseau fermé (<code>--nodiscover</code>, pairs statiques).</td><td>Le compte ISSUER déverrouillé accepte <code>eth_sendTransaction</code> de quiconque atteint le port 8042 : c'est la principale faiblesse du prototype. En PoA, les comptes signataires du Ministère et du Vérificateur sont eux aussi déverrouillés (ports 8043 et 8044) ; ils n'ont aucun rôle dans le contrat, mais leurs fonds sont exposés de la même façon. Placer le RPC derrière un proxy authentifié (TLS, jetons), restreindre <code>--http.corsdomain</code> et <code>--http.vhosts</code> (aujourd'hui « * »), supprimer le déverrouillage. Nœud de lecture séparé pour les recruteurs.</td></tr>
 </table>
 <h2 id="stride-autres">Autres points relevés</h2>
 <ul>
@@ -750,7 +764,7 @@ frais. Les trois propriétés recherchées sont obtenues : un octet modifié est
 autorisé peut émettre, et le recruteur ne dépend que de son propre nœud.</p>
 <p>La comparaison expérimentale départage nettement les deux consensus pour cet usage. Proof of Authority
 donne des blocs réguliers toutes les 5 s, une confirmation en moins de 8 s, une charge CPU négligeable et
-un comportement prévisible en cas de partition. Proof of Work consomme un cœur par nœud, confirme en un
+un comportement prévisible en cas de partition, sans fourche observée. Proof of Work consomme un cœur par nœud, confirme en un
 temps imprévisible et peut annuler une émission déjà confirmée après une partition. Dans un consortium où
 les acteurs sont connus (établissements, ministère), rien ne justifie ce coût : nous recommandons PoA, avec
 davantage de signataires qu'ici.</p>
@@ -764,7 +778,7 @@ l'interface RPC du nœud Université.</p>
 <h1 id="references">Références</h1>
 <p style="text-align:left; font-size:9.4pt">
 [1] Blockcerts. <i>The Open Standard for Blockchain Credentials</i>. https://www.blockcerts.org/ ; documentation de l'émetteur : https://github.com/blockchain-certificates/cert-issuer<br>
-[2] MIT News (17 octobre 2017). <i>Digital Diploma debuts at MIT</i>. https://news.mit.edu/2017/mit-debuts-secure-digital-diploma-using-bitcoin-blockchain-technology-1017<br>
+[2] MIT News (17 octobre 2017), article sur le diplôme numérique du MIT fondé sur Blockcerts. https://news.mit.edu/2017/mit-debuts-secure-digital-diploma-using-bitcoin-blockchain-technology-1017<br>
 [3] Grech, A., Camilleri, A. F. (2017). <i>Blockchain in Education</i>. JRC Science for Policy Report, EUR 28778 EN. Office des publications de l'Union européenne. doi:10.2760/60649<br>
 [4] European Blockchain Services Infrastructure (EBSI). https://ebsi.eu/<br>
 [5] EBSI. <i>Verifiable Credentials framework</i>. https://hub.ebsi.eu/vc-framework<br>

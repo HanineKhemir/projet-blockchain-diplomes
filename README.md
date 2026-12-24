@@ -188,6 +188,7 @@ npx hardhat run experiments/gas-benchmark.js --network poa
 ./experiments/resilience.sh poa                # arrêt/redémarrage, déconnexion, partition, signataires -> results/poa/resilience.log
 python3 -m venv .venv && .venv/bin/pip install -r experiments/requirements.txt
 .venv/bin/python experiments/plots.py          # graphiques -> docs/figures/
+node docs/build-report.mjs                     # rapport -> docs/rapport.pdf (Chrome requis)
 ```
 
 ## 7. Livrables

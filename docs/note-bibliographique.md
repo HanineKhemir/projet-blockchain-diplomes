@@ -106,7 +106,7 @@ valeurs par un seul hash et de prouver l'appartenance d'une valeur avec un nombr
 de l'émetteur : https://github.com/blockchain-certificates/cert-issuer — processus de vérification :
 https://github.com/blockchain-certificates/cert-verifier-js/blob/master/docs/verification-process.md
 
-[2] MIT News (17 octobre 2017). *Digital Diploma debuts at MIT*.
+[2] MIT News (17 octobre 2017), article sur le diplôme numérique du MIT fondé sur Blockcerts.
 https://news.mit.edu/2017/mit-debuts-secure-digital-diploma-using-bitcoin-blockchain-technology-1017
 
 [3] Grech, A., Camilleri, A. F. (2017). *Blockchain in Education*. Inamorato dos Santos, A. (éd.). JRC
