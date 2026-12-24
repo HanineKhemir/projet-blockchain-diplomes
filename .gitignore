@@ -1,0 +1,9 @@
+node_modules/
+artifacts/
+cache/
+typechain-types/
+coverage/
+.venv/
+.DS_Store
+*.log.tmp
+docs/rapport.html

@@ -1,0 +1,17 @@
+=== 2026-12-24 20:19:35 — réseau poa (networkid 43) ===
+--- [universite] net.peerCount / admin.peers
+2
+["enode://637e1a56210ca8d4...@10.42.0.13:30305 (Geth/v1.11.6-stable-ea9e62ca)", "enode://f1e74b8c1b9366e1...@10.42.0.12:51606 (Geth/v1.11.6-stable-ea9e62ca)"]
+--- [ministere] net.peerCount / admin.peers
+2
+["enode://585f4c50ba0ae593...@10.42.0.11:30303 (Geth/v1.11.6-stable-ea9e62ca)", "enode://637e1a56210ca8d4...@10.42.0.13:30305 (Geth/v1.11.6-stable-ea9e62ca)"]
+--- [verificateur] net.peerCount / admin.peers
+2
+["enode://585f4c50ba0ae593...@10.42.0.11:35056 (Geth/v1.11.6-stable-ea9e62ca)", "enode://f1e74b8c1b9366e1...@10.42.0.12:36558 (Geth/v1.11.6-stable-ea9e62ca)"]
+--- [universite] eth.blockNumber = 32
+--- [ministere] eth.blockNumber = 32
+--- [verificateur] eth.blockNumber = 32
+--- hash du bloc 32 sur chaque nœud
+[universite] bloc 32 : "0xbfb87c088e8f1511f7ebfc1ce1052c48d40e05a2b86cf6fc739c1abf0f0d4ee9"
+[ministere] bloc 32 : "0xbfb87c088e8f1511f7ebfc1ce1052c48d40e05a2b86cf6fc739c1abf0f0d4ee9"
+[verificateur] bloc 32 : "0xbfb87c088e8f1511f7ebfc1ce1052c48d40e05a2b86cf6fc739c1abf0f0d4ee9"

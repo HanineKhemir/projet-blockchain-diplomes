@@ -1,0 +1,65 @@
+# Réseau privé à trois nœuds Geth 1.11.6. Lancer via network/scripts/start.sh pow|poa
+# (CONSENSUS et NETWORKID sont fournis par le script).
+name: diplomes-${CONSENSUS}
+
+x-node: &node
+  image: ethereum/client-go:v1.11.6
+  entrypoint: ["/bin/sh", "/config/entrypoint.sh"]
+  restart: "no"
+  depends_on:
+    dag:
+      condition: service_completed_successfully
+
+services:
+  # PoW uniquement : pré-génère le DAG Ethash (époques 0 et 1) une seule fois, partagé par les 3 nœuds.
+  dag:
+    image: ethereum/client-go:v1.11.6
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        if [ "$CONSENSUS" = "pow" ] && [ ! -f /dag/.done ]; then
+          geth makedag 0 /dag && geth makedag 30000 /dag && touch /dag/.done
+        fi
+    environment:
+      CONSENSUS: ${CONSENSUS}
+    network_mode: none
+    volumes:
+      - dag:/dag
+
+  universite:
+    <<: *node
+    container_name: ${CONSENSUS}-universite
+    environment: { NODE: universite, CONSENSUS: "${CONSENSUS}", NETWORKID: "${NETWORKID}", IP: 10.42.0.11, P2P_PORT: 30303, HTTP_PORT: 8042, MINER_THREADS: "${MINER_THREADS:-1}" }
+    ports: ["127.0.0.1:8042:8042", "127.0.0.1:30303:30303"]
+    volumes: [".:/config:ro", "universite:/data", "dag:/dag"]
+    networks: { chain: { ipv4_address: 10.42.0.11 } }
+
+  ministere:
+    <<: *node
+    container_name: ${CONSENSUS}-ministere
+    environment: { NODE: ministere, CONSENSUS: "${CONSENSUS}", NETWORKID: "${NETWORKID}", IP: 10.42.0.12, P2P_PORT: 30304, HTTP_PORT: 8043, MINER_THREADS: "${MINER_THREADS:-1}" }
+    ports: ["127.0.0.1:8043:8043", "127.0.0.1:30304:30304"]
+    volumes: [".:/config:ro", "ministere:/data", "dag:/dag"]
+    networks: { chain: { ipv4_address: 10.42.0.12 } }
+
+  verificateur:
+    <<: *node
+    container_name: ${CONSENSUS}-verificateur
+    environment: { NODE: verificateur, CONSENSUS: "${CONSENSUS}", NETWORKID: "${NETWORKID}", IP: 10.42.0.13, P2P_PORT: 30305, HTTP_PORT: 8044, MINER_THREADS: "${MINER_THREADS:-1}" }
+    ports: ["127.0.0.1:8044:8044", "127.0.0.1:30305:30305"]
+    volumes: [".:/config:ro", "verificateur:/data", "dag:/dag"]
+    networks: { chain: { ipv4_address: 10.42.0.13 } }
+
+volumes:
+  dag:
+  universite:
+  ministere:
+  verificateur:
+
+networks:
+  chain:
+    name: diplomes-${CONSENSUS}-net
+    ipam:
+      config:
+        - subnet: 10.42.0.0/24

@@ -1,0 +1,17 @@
+=== 2026-12-24 20:18:30 — réseau pow (networkid 42) ===
+--- [universite] net.peerCount / admin.peers
+2
+["enode://637e1a56210ca8d4...@10.42.0.13:53926 (Geth/v1.11.6-stable-ea9e62ca)", "enode://f1e74b8c1b9366e1...@10.42.0.12:38300 (Geth/v1.11.6-stable-ea9e62ca)"]
+--- [ministere] net.peerCount / admin.peers
+2
+["enode://585f4c50ba0ae593...@10.42.0.11:30303 (Geth/v1.11.6-stable-ea9e62ca)", "enode://637e1a56210ca8d4...@10.42.0.13:30305 (Geth/v1.11.6-stable-ea9e62ca)"]
+--- [verificateur] net.peerCount / admin.peers
+2
+["enode://585f4c50ba0ae593...@10.42.0.11:30303 (Geth/v1.11.6-stable-ea9e62ca)", "enode://f1e74b8c1b9366e1...@10.42.0.12:41966 (Geth/v1.11.6-stable-ea9e62ca)"]
+--- [universite] eth.blockNumber = 208
+--- [ministere] eth.blockNumber = 208
+--- [verificateur] eth.blockNumber = 208
+--- hash du bloc 208 sur chaque nœud
+[universite] bloc 208 : "0x52d6a6ef219d12594db348aa30ad6ec41cd8216560b1bde14631ea4bc67f68f2"
+[ministere] bloc 208 : "0x52d6a6ef219d12594db348aa30ad6ec41cd8216560b1bde14631ea4bc67f68f2"
+[verificateur] bloc 208 : "0x52d6a6ef219d12594db348aa30ad6ec41cd8216560b1bde14631ea4bc67f68f2"

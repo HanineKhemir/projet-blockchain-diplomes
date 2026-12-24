@@ -1,0 +1,27 @@
+{
+  "name": "projet-blockchain-diplomes",
+  "version": "1.0.0",
+  "description": "Intégrité et authenticité des diplômes à l'aide d'une blockchain privée Ethereum (Geth 1.11.6, PoW et PoA Clique)",
+  "scripts": {
+    "compile": "hardhat compile",
+    "test": "hardhat test",
+    "test:gas": "REPORT_GAS=true GAS_REPORT_FILE=results/gas-report.txt hardhat test",
+    "deploy:pow": "hardhat run scripts/deploy.js --network pow",
+    "deploy:poa": "hardhat run scripts/deploy.js --network poa",
+    "gas": "hardhat run experiments/gas-benchmark.js",
+    "app": "node app/server.mjs",
+    "scenarios": "node app/e2e/scenarios.mjs",
+    "measure": "node experiments/measure-consensus.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox": "^5.0.0",
+    "@openzeppelin/contracts": "^5.6.1",
+    "@openzeppelin/merkle-tree": "^1.0.8",
+    "hardhat": "^2.30.0",
+    "playwright-core": "^1.66.1"
+  },
+  "private": true
+}

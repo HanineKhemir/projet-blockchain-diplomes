@@ -1,0 +1,30 @@
+{
+  "admin": {
+    "address": "0x30C63611D1EdE38f64b150f641d8A25D204C952d",
+    "privateKey": "0xb983b1be12596659321174f133f32e6df620e780dc399c9bc87ef5abb0c455ab"
+  },
+  "universite": {
+    "address": "0x3bD1E480dAba4E4ca1a5A771fF56811eF16699dc",
+    "privateKey": "0x49966d3dbc0060858af36f163de02214d8a042c31ebda483b2832ba238deb5f9",
+    "enode": "enode://585f4c50ba0ae593dcb87f59356843030cf33ed43040d3f7686c785863691b2745f6681144becf9031d8f24b2e749be0350e38da9fbc2797ed65a6c12553ee16@10.42.0.11:30303",
+    "ip": "10.42.0.11",
+    "p2p": 30303,
+    "http": 8042
+  },
+  "ministere": {
+    "address": "0xE81c4D878767CeCa2FD7c7b91772a777dB79fc6A",
+    "privateKey": "0xc06ffa8cc57d09835eaec4d3e8e367d91018492badb669c3cdf71ab2a06cc297",
+    "enode": "enode://f1e74b8c1b9366e10cfcebc851036e67089d1f01b7fd3ce3b79dbcbe41ec773e418e9baa0171c02a148d07544659a2eb77fe1e66a7b5406d447a6cfc1e2da25e@10.42.0.12:30304",
+    "ip": "10.42.0.12",
+    "p2p": 30304,
+    "http": 8043
+  },
+  "verificateur": {
+    "address": "0x782B62e60c76187dDDF0D959600761A5c891d65A",
+    "privateKey": "0x3f6cf9479bfa66858ccf30d96c121f71d6872ba6387efbeac31a13e1c33dab7d",
+    "enode": "enode://637e1a56210ca8d42289f98e7f19d931ca57a67e3902a08b85ac312220601655280977385d1b3f4852cc4dce9fc85860bd0c880828e34daa3756ee95b4e6df0a@10.42.0.13:30305",
+    "ip": "10.42.0.13",
+    "p2p": 30305,
+    "http": 8044
+  }
+}
