@@ -1,0 +1,112 @@
+=== Tests de résilience — réseau poa — 2026-12-24 20:26:24 ===
+
+### 20:26:24 État initial
+  [universite] "bloc 114 hash 0x0b7725298b046274… pairs=2 pending=0 queued=0"
+  [ministere] "bloc 114 hash 0x0b7725298b046274… pairs=2 pending=0 queued=0"
+  [verificateur] "bloc 114 hash 0x0b7725298b046274… pairs=2 pending=0 queued=0"
+  [universite] bloc 114 : "0x0b7725298b046274f503347d184ea715628d399ab5d4250e17d31fbe85b7fea9"
+  [ministere] bloc 114 : "0x0b7725298b046274f503347d184ea715628d399ab5d4250e17d31fbe85b7fea9"
+  [verificateur] bloc 114 : "0x0b7725298b046274f503347d184ea715628d399ab5d4250e17d31fbe85b7fea9"
+  => même chaîne sur les trois nœuds
+
+### 20:26:25 T1 — arrêt du nœud Vérificateur
+  [universite] "bloc 126 hash 0x882b2694216511a4… pairs=1 pending=0 queued=0"
+  [ministere] "bloc 126 hash 0x882b2694216511a4… pairs=1 pending=0 queued=0"
+  [verificateur] ARRÊTÉ
+  blocs produits sans le Vérificateur pendant 60 s : 12
+
+### 20:27:26 T1 — redémarrage du nœud Vérificateur
+  resynchronisé en 9 s
+  [universite] "bloc 128 hash 0x4dbfdccb58e4c058… pairs=2 pending=0 queued=0"
+  [ministere] "bloc 128 hash 0x4dbfdccb58e4c058… pairs=2 pending=0 queued=0"
+  [verificateur] "bloc 128 hash 0x4dbfdccb58e4c058… pairs=2 pending=0 queued=0"
+  [universite] bloc 128 : "0x4dbfdccb58e4c058a5ae198e24eaa5e4660d9fcb3a026e137fd6c9488f5662d0"
+  [ministere] bloc 128 : "0x4dbfdccb58e4c058a5ae198e24eaa5e4660d9fcb3a026e137fd6c9488f5662d0"
+  [verificateur] bloc 128 : "0x4dbfdccb58e4c058a5ae198e24eaa5e4660d9fcb3a026e137fd6c9488f5662d0"
+  => même chaîne sur les trois nœuds
+
+### 20:27:39 T2 — déconnexion temporaire du nœud Ministère (docker network disconnect)
+$ docker network disconnect diplomes-poa-net poa-ministere
+  [universite] "bloc 141 hash 0x9024439c5a5224ea… pairs=1 pending=0 queued=0"
+  [ministere] "bloc 129 hash 0x238fbd89a4fe0ee5… pairs=0 pending=0 queued=0"
+  [verificateur] "bloc 141 hash 0x9024439c5a5224ea… pairs=1 pending=0 queued=0"
+
+### 20:28:40 T2 — reconnexion du nœud Ministère
+$ docker network connect --ip 10.42.0.12 diplomes-poa-net poa-ministere
+  resynchronisé en 6 s
+  [universite] "bloc 142 hash 0xb21c3e344ccce4df… pairs=2 pending=0 queued=0"
+  [ministere] "bloc 142 hash 0xb21c3e344ccce4df… pairs=2 pending=0 queued=0"
+  [verificateur] "bloc 142 hash 0xb21c3e344ccce4df… pairs=2 pending=0 queued=0"
+  [universite] bloc 142 : "0xb21c3e344ccce4dfb0235dd207a9f8249a3f2b8ae5bb4d230490c18f05c53b36"
+  [ministere] bloc 142 : "0xb21c3e344ccce4dfb0235dd207a9f8249a3f2b8ae5bb4d230490c18f05c53b36"
+  [verificateur] bloc 142 : "0xb21c3e344ccce4dfb0235dd207a9f8249a3f2b8ae5bb4d230490c18f05c53b36"
+  => même chaîne sur les trois nœuds
+  réorganisations journalisées par le Ministère :
+
+### 20:28:48 T3 — partition : {Université, Ministère} | {Vérificateur}
+$ docker network disconnect diplomes-poa-net poa-verificateur
+  tx A envoyée côté majoritaire (Université)  : "0x252f58896bde33a56860aa9334cb94f01f59469d6aa5d9b8106b9df574d2020d"
+  tx B envoyée côté isolé (Vérificateur)      : "0x9ea33d165d1733bc040bc5cbbe0013218031dba5decdd1ada114a7540b1bdb5b"
+  [universite] "bloc 156 hash 0x40faf7040bf38035… pairs=1 pending=0 queued=0"
+  [ministere] "bloc 156 hash 0x40faf7040bf38035… pairs=1 pending=0 queued=0"
+  [verificateur] "bloc 142 hash 0xb21c3e344ccce4df… pairs=0 pending=1 queued=0"
+  point de séparation : bloc 142 — côté majoritaire : 14 blocs produits — côté isolé : 0 blocs produits
+  hash du bloc 143 : Université "0xa34a6a566448315857e6356fadf2f3da6f2dca8b466ec7e7041bf3cd7de23528" / Vérificateur "absent"
+  tx A vue par Université : "incluse au bloc 145" ; vue par Vérificateur : "inconnue de ce nœud"
+  tx B vue par Université : "inconnue de ce nœud" ; vue par Vérificateur : "en attente (txpool)"
+
+### 20:29:55 T3 — reconnexion du Vérificateur
+$ docker network connect --ip 10.42.0.13 diplomes-poa-net poa-verificateur
+  resynchronisé en 0 s
+  [universite] "bloc 156 hash 0x40faf7040bf38035… pairs=2 pending=1 queued=0"
+  [ministere] "bloc 156 hash 0x40faf7040bf38035… pairs=1 pending=1 queued=0"
+  [verificateur] "bloc 156 hash 0x40faf7040bf38035… pairs=1 pending=1 queued=0"
+  [universite] bloc 156 : "0x40faf7040bf380356da170721f16841a69c05894dfdff9ce7ede93cd5fa0ed9c"
+  [ministere] bloc 156 : "0x40faf7040bf380356da170721f16841a69c05894dfdff9ce7ede93cd5fa0ed9c"
+  [verificateur] bloc 156 : "0x40faf7040bf380356da170721f16841a69c05894dfdff9ce7ede93cd5fa0ed9c"
+  => même chaîne sur les trois nœuds
+  bloc 142 du côté isolé avant reconnexion : "0xb21c3e344ccce4dfb0235dd207a9f8249a3f2b8ae5bb4d230490c18f05c53b36"
+  bloc 142 sur le Vérificateur après       : "0xb21c3e344ccce4dfb0235dd207a9f8249a3f2b8ae5bb4d230490c18f05c53b36"
+  bloc 143 après reconnexion : Université "0xa34a6a566448315857e6356fadf2f3da6f2dca8b466ec7e7041bf3cd7de23528" / Vérificateur "0xa34a6a566448315857e6356fadf2f3da6f2dca8b466ec7e7041bf3cd7de23528"
+  tx A : "incluse au bloc 145" (Université) ; "incluse au bloc 145" (Vérificateur)
+  tx B : "incluse au bloc 157" (Université) ; "incluse au bloc 157" (Vérificateur)
+  réorganisations journalisées par le Vérificateur :
+  réorganisations journalisées par l'Université :
+
+### 20:30:29 T4 — Clique : arrêt d'UN signataire (Ministère) — 2 signataires sur 3 restent
+["0x3bd1e480daba4e4ca1a5a771ff56811ef16699dc", "0x782b62e60c76187dddf0d959600761a5c891d65a", "0xe81c4d878767ceca2fd7c7b91772a777db79fc6a"]
+  [universite] "bloc 175 hash 0x60429ba7ce6590f4… pairs=1 pending=0 queued=0"
+  [ministere] ARRÊTÉ
+  [verificateur] "bloc 175 hash 0x60429ba7ce6590f4… pairs=1 pending=0 queued=0"
+  blocs produits en 60 s avec 2 signataires : 12 (période nominale : 5 s => 12 attendus à 3 signataires)
+"  intervalles (s) : 5 5 5 5 5 5 5 5 5 5 5"
+"  difficultés (2 = à son tour, 1 = hors tour) : 1 1 1 2 2 1 1 1 1 2 2"
+
+### 20:31:30 T4 — Clique : arrêt d'un DEUXIÈME signataire (Vérificateur) — 1 signataire sur 3 reste
+  tx C envoyée à l'Université : "0x3c50317e7ac1d83a69d2eaedd3830f9f708537f8462c9a98991437365d1c1500"
+  [universite] "bloc 176 hash 0xe8029d0dd9bce811… pairs=0 pending=0 queued=0"
+  [ministere] ARRÊTÉ
+  [verificateur] ARRÊTÉ
+  blocs produits en 60 s avec 1 signataire : 1
+  tx C : "incluse au bloc 176"
+
+### 20:32:32 T4 — redémarrage des deux signataires
+  resynchronisé en 9 s
+  [universite] "bloc 177 hash 0x7ebfd52303681796… pairs=2 pending=0 queued=0"
+  [ministere] "bloc 177 hash 0x7ebfd52303681796… pairs=2 pending=0 queued=0"
+  [verificateur] "bloc 177 hash 0x7ebfd52303681796… pairs=2 pending=0 queued=0"
+  [universite] bloc 177 : "0x7ebfd523036817960af03a26fa2ef259990eaf7717ba55ec2681d5c92b46fe43"
+  [ministere] bloc 177 : "0x7ebfd523036817960af03a26fa2ef259990eaf7717ba55ec2681d5c92b46fe43"
+  [verificateur] bloc 177 : "0x7ebfd523036817960af03a26fa2ef259990eaf7717ba55ec2681d5c92b46fe43"
+  => même chaîne sur les trois nœuds
+  tx C : "incluse au bloc 176"
+
+### 20:32:58 État final
+  [universite] "bloc 180 hash 0x527cfb97941fa151… pairs=2 pending=0 queued=0"
+  [ministere] "bloc 180 hash 0x527cfb97941fa151… pairs=2 pending=0 queued=0"
+  [verificateur] "bloc 180 hash 0x527cfb97941fa151… pairs=2 pending=0 queued=0"
+  [universite] bloc 180 : "0x527cfb97941fa151467e46cd4321c1e48637469de87ed0fad0378a89c5a32242"
+  [ministere] bloc 180 : "0x527cfb97941fa151467e46cd4321c1e48637469de87ed0fad0378a89c5a32242"
+  [verificateur] bloc 180 : "0x527cfb97941fa151467e46cd4321c1e48637469de87ed0fad0378a89c5a32242"
+  => même chaîne sur les trois nœuds
+=== fin ===

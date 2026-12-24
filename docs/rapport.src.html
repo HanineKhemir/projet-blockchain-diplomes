@@ -1,0 +1,822 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Rapport de faisabilité — Intégrité et authenticité des diplômes à l'aide d'une blockchain privée</title>
+<style>
+@page { size: A4; margin: 22mm 20mm 20mm 20mm; @bottom-center { content: counter(page); font: 9pt Helvetica, Arial, sans-serif; color: #666; } }
+@page :first { @bottom-center { content: none; } }
+html { font: 10.5pt/1.5 Georgia, "Times New Roman", serif; color: #1a1a1a; }
+body { margin: 0; }
+h1, h2, h3, .cover, table, figcaption, .toc1, .toc2 { font-family: Helvetica, Arial, sans-serif; }
+h1 { font-size: 17pt; color: #14365f; border-bottom: 2px solid #14365f; padding-bottom: 3px; margin: 0 0 12px; break-before: page; }
+h2 { font-size: 12.5pt; color: #1f5fbf; margin: 18px 0 6px; break-after: avoid; }
+h3 { font-size: 10.5pt; margin: 12px 0 4px; break-after: avoid; }
+p { margin: 0 0 8px; text-align: justify; hyphens: auto; }
+ul, ol { margin: 0 0 8px; padding-left: 20px; }
+li { margin-bottom: 2px; }
+code, pre { font-family: Menlo, Consolas, monospace; font-size: 8.3pt; }
+code { background: #f1f3f7; padding: 0 2px; border-radius: 2px; }
+pre { background: #f6f7fa; border: 1px solid #dde1e8; border-radius: 4px; padding: 7px 9px; white-space: pre-wrap; word-break: break-all; line-height: 1.35; margin: 6px 0 10px; }
+pre.term { background: #111827; color: #e5e7eb; border-color: #111827; font-size: 7.4pt; }
+table { border-collapse: collapse; width: 100%; font-size: 8.8pt; margin: 8px 0 12px; break-inside: avoid; }
+caption { caption-side: top; text-align: left; font-weight: bold; padding-bottom: 4px; color: #14365f; }
+th { background: #14365f; color: #fff; text-align: left; padding: 4px 6px; font-weight: 600; }
+td { border: 1px solid #cfd5df; padding: 4px 6px; vertical-align: top; }
+td.r, th.r { text-align: right; }
+tr:nth-child(even) td { background: #f7f9fc; }
+figure { margin: 10px 0 12px; text-align: center; break-inside: avoid; }
+figure img { max-width: 100%; border: 1px solid #dde1e8; }
+figure.half img { max-width: 72%; }
+figcaption { font-size: 8.6pt; color: #444; margin-top: 4px; }
+.note { border-left: 3px solid #1f5fbf; background: #f1f6fd; padding: 6px 10px; margin: 8px 0 10px; font-size: 9.6pt; }
+.cover { height: 250mm; display: flex; flex-direction: column; justify-content: space-between; text-align: center; }
+.cover .top { font-size: 11pt; color: #444; display: flex; justify-content: space-between; }
+.cover h1 { border: 0; font-size: 24pt; break-before: auto; margin-top: 60mm; line-height: 1.25; }
+.cover .sub { font-size: 14pt; color: #1f5fbf; margin-top: 8mm; }
+.cover .who { font-size: 11.5pt; line-height: 1.8; }
+.toc1 { font-weight: bold; margin-top: 6px; font-size: 10pt; }
+.toc2 { margin-left: 18px; font-size: 9.5pt; }
+.toc1 a, .toc2 a { color: inherit; text-decoration: none; }
+svg text { font-family: Helvetica, Arial, sans-serif; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="top"><span>INSAT — Semestre 1</span><span>Module : Blockchain</span><span>GL5 — 2026-2027</span></div>
+  <div>
+    <h1>Garantir l'intégrité et l'authenticité des diplômes à l'aide d'une blockchain privée</h1>
+    <div class="sub">Rapport de faisabilité</div>
+  </div>
+  <div class="who">
+    <div><b>{{= groupe.nom }}</b></div>
+    <div>{{= groupe.membres.join(" · ") }}</div>
+    <div style="margin-top:6mm">Chargée de cours : Ilhem Abdelhedi Abdelmoula<br>Chargée de TP : Jihene Khoualdi</div>
+    <div style="margin-top:6mm; font-size:10pt; color:#444">Dépôt Git : {{= groupe.depot }}</div>
+  </div>
+</div>
+
+<h1 id="resume" style="break-before: page">Résumé</h1>
+<p>Ce rapport étudie la faisabilité d'un registre de diplômes fondé sur une blockchain Ethereum privée. Un
+établissement enregistre l'empreinte SHA-256 de chaque diplôme PDF dans un smart contract ; un recruteur
+recalcule l'empreinte du fichier qu'il a reçu et interroge son propre nœud, en lecture seule. Le document
+lui-même ne quitte jamais l'établissement ni le diplômé.</p>
+<p>Nous avons construit un réseau de trois nœuds Geth 1.11.6 (Université, Ministère, Vérificateur) dans deux
+configurations, Proof of Work (Ethash) et Proof of Authority (Clique), un smart contract
+<code>CertificateRegistry</code> avec contrôle d'accès, émission individuelle, émission par lot à l'aide d'un
+arbre de Merkle, vérification et révocation, et une application web de délivrance et de vérification.</p>
+<p>Les principaux résultats mesurés sont les suivants.</p>
+<ul>
+  <li><b>Consensus.</b> En Clique, un bloc est produit toutes les {{= f(poa.blockTime.byTimestamp.mean, 1) }} s et une
+  transaction est confirmée en {{= ms(poa.confirmation) }} s, pour une charge CPU de l'ordre de
+  {{= f(poa.cpuPercent.universite.mean, 1) }} % d'un cœur par nœud. En Ethash, le temps de bloc est de
+  {{= ms(pow.blockTime.byTimestamp) }} s, la confirmation prend {{= ms(pow.confirmation) }} s et chaque nœud
+  occupe un cœur entier ({{= f(pow.cpuPercent.universite.mean, 0) }} %).</li>
+  <li><b>Coût.</b> Émettre un diplôme coûte {{= n(gas.rows[0].individualTotal) }} gas. Émettre une promotion par sa
+  racine de Merkle coûte {{= n(gas.rows[3].batch) }} gas quelle que soit sa taille : pour 100 diplômes, c'est
+  {{= f(gas.rows[3].ratio, 0) }} fois moins que 100 émissions individuelles.</li>
+  <li><b>Résilience.</b> Un nœud arrêté ou isolé se resynchronise en moins de 30 s dans les deux
+  configurations. En PoW, une partition produit deux chaînes concurrentes et une réorganisation à la
+  reconnexion. En Clique, le côté minoritaire cesse de produire des blocs ; le réseau tolère l'arrêt d'un
+  signataire sur trois, mais s'arrête si deux signataires sont absents.</li>
+  <li><b>Validation.</b> Les 19 tests unitaires passent et les huit scénarios de validation du sujet sont
+  vérifiés sur les deux réseaux.</li>
+</ul>
+<p>Conclusion : la solution est faisable. Pour un consortium d'établissements identifiés, la configuration
+Proof of Authority est la plus adaptée, avec l'émission par lot comme mode d'émission normal.</p>
+
+<h2>Sommaire</h2>
+<!--TOC-->
+
+<h1 id="contexte">1. Contexte et problématique</h1>
+<p>Vérifier qu'un diplôme est authentique est une opération courante pour les établissements, les
+entreprises et les cabinets de recrutement. Aujourd'hui, le recruteur qui reçoit la copie numérique d'un
+diplôme doit contacter l'établissement qui l'a délivré. La réponse peut prendre du temps et dépend de la
+disponibilité de l'établissement. Par ailleurs, un fichier PDF se modifie facilement, et une modification
+ne laisse pas de trace visible.</p>
+<p>Le projet étudie une solution dans laquelle l'établissement publie, au moment de la délivrance, une
+empreinte cryptographique du diplôme sur un registre partagé. Trois propriétés sont recherchées :</p>
+<ul>
+  <li><b>intégrité</b> : toute modification du fichier, même d'un seul octet, doit être détectée ;</li>
+  <li><b>authenticité</b> : seul un compte autorisé par l'établissement peut inscrire une empreinte ;</li>
+  <li><b>autonomie du vérificateur</b> : le recruteur vérifie sur son propre nœud, sans compte, sans frais et
+  sans dépendre du serveur de l'université.</li>
+</ul>
+<p>Le registre est une blockchain Ethereum privée. Le fichier n'est jamais stocké sur la chaîne : seule son
+empreinte SHA-256 est publiée, ainsi que des informations techniques (émetteur, date, état de
+révocation). Aucune donnée personnelle n'est inscrite en clair.</p>
+<p>Deux questions structurent l'étude. La première est celle du <b>consensus</b> : nous comparons par
+l'expérience Proof of Work et Proof of Authority sur le même réseau à trois nœuds. La seconde est celle du
+<b>coût</b> : émettre une promotion diplôme par diplôme demande une transaction par diplôme. Nous étudions
+donc l'émission par lot, où seule la racine d'un arbre de Merkle est inscrite et où chaque diplômé reçoit
+une preuve d'appartenance.</p>
+
+<h2 id="perimetre">Périmètre</h2>
+<p>Le projet couvre un réseau local à trois nœuds, le smart contract, une interface web simple, les tests
+fonctionnels et de résilience et une analyse de menaces. Le déploiement public ou en production, la gestion
+complète des identités (SSI/DID), l'audit formel du contrat et le stockage des PDF sur la chaîne sont hors
+périmètre.</p>
+
+<h1 id="etat-art">2. État de l'art</h1>
+<p>Cette partie résume la note bibliographique du projet (<code>docs/note-bibliographique.md</code>), qui
+donne le détail des sources.</p>
+
+<h2 id="ea-usages">2.1 La blockchain dans l'éducation</h2>
+<p>La revue systématique d'Alammary et al. [6] analyse 31 articles. L'émission et la vérification des
+certificats académiques y apparaissent comme le premier usage de la blockchain dans l'éducation. Les
+bénéfices cités sont la sécurité, la baisse des coûts, la confiance et la transparence ; les difficultés
+sont la vie privée, le coût, le passage à l'échelle et la disponibilité des données. Le rapport du Centre
+commun de recherche de la Commission européenne [3] présente la technologie du point de vue de
+l'éducation et propose huit scénarios d'application.</p>
+
+<h2 id="ea-blockcerts">2.2 Blockcerts</h2>
+<p>Blockcerts [1] est un standard ouvert d'émission et de vérification de documents officiels, développé à
+partir de 2016 par Learning Machine et le MIT Media Lab [2]. L'émetteur calcule l'empreinte de chaque
+certificat, construit un arbre de Merkle et inscrit la seule racine dans une transaction. Chaque diplômé
+reçoit son certificat et sa preuve de Merkle. Aucune donnée personnelle n'est écrite sur la chaîne. La
+révocation, en revanche, passe par une liste publiée par l'émetteur à une adresse HTTP : elle n'est pas
+sur la chaîne.</p>
+
+<h2 id="ea-ebsi">2.3 EBSI</h2>
+<p>L'European Blockchain Services Infrastructure [4] est une infrastructure blockchain pour les services
+publics européens, portée par la Commission et les États membres. Les diplômes sont l'un de ses premiers
+cas d'usage. EBSI s'appuie sur les identifiants décentralisés et les <i>verifiable credentials</i> [5] : le
+diplôme est une attestation signée, conservée dans le portefeuille du diplômé ; le registre sert à ancrer
+des preuves et à tenir la liste des émetteurs de confiance. Le réseau est à permissions et chaque nœud est
+tenu par une organisation identifiée.</p>
+
+<h2 id="ea-travaux">2.4 Travaux scientifiques</h2>
+<p>EduCTX [7] propose une plateforme décentralisée de crédits d'enseignement supérieur fondée sur ECTS,
+tenue par les établissements. Gräther et al. [8] décrivent une plateforme d'émission et de validation de
+certificats dans laquelle la blockchain ne conserve que les empreintes. Chaniago et al. [9] enregistrent
+les empreintes de diplômes et de relevés dans des smart contracts Ethereum et vérifient les PDF par
+comparaison d'empreintes. L'arbre de hachage vient de Merkle [10].</p>
+
+<h2 id="ea-position">2.5 Positionnement du projet</h2>
+<table>
+<caption>Ce que le projet reprend de l'état de l'art et ce qu'il change</caption>
+<tr><th>Question</th><th>Constat dans la littérature</th><th>Choix du projet</th></tr>
+<tr><td>Que publier ?</td><td>Blockcerts et Gräther et al. ne publient que des empreintes</td><td>empreinte SHA-256 ou racine de Merkle, aucune donnée personnelle</td></tr>
+<tr><td>Coût d'une promotion</td><td>une transaction par lot (Blockcerts)</td><td><code>issueBatch</code> : une racine par promotion</td></tr>
+<tr><td>Révocation</td><td>liste HTTP hors chaîne (Blockcerts)</td><td>révocation dans le contrat, motivée, tracée par événement</td></tr>
+<tr><td>Qui émet ?</td><td>registre d'émetteurs de confiance (EBSI)</td><td>rôle <code>ISSUER</code> attribué par un <code>ADMIN</code></td></tr>
+<tr><td>Type de réseau</td><td>réseau à permissions, nœuds institutionnels (EBSI)</td><td>réseau privé, trois acteurs ; comparaison PoW / PoA</td></tr>
+</table>
+
+<h1 id="architecture">3. Architecture de la solution</h1>
+<h2 id="arch-vue">3.1 Vue d'ensemble</h2>
+<p>Le réseau compte trois nœuds, chacun tenu par un acteur différent. Ils partagent le même registre : un
+smart contract unique, répliqué sur chaque nœud.</p>
+
+<figure>
+<svg viewBox="0 0 760 330" width="100%" xmlns="http://www.w3.org/2000/svg">
+  <rect x="40" y="10" width="250" height="52" rx="6" fill="#fff" stroke="#8a94a6"/>
+  <text x="165" y="31" text-anchor="middle" font-size="12" font-weight="bold">Scolarité (émetteur)</text>
+  <text x="165" y="49" text-anchor="middle" font-size="10.5" fill="#444">PDF → SHA-256 → issueCertificate / issueBatch</text>
+  <rect x="470" y="10" width="250" height="52" rx="6" fill="#fff" stroke="#8a94a6"/>
+  <text x="595" y="31" text-anchor="middle" font-size="12" font-weight="bold">Recruteur (vérificateur)</text>
+  <text x="595" y="49" text-anchor="middle" font-size="10.5" fill="#444">PDF reçu → SHA-256 → verify (eth_call)</text>
+  <line x1="165" y1="62" x2="165" y2="128" stroke="#555" marker-end="url(#a)"/>
+  <text x="172" y="98" font-size="10" fill="#444">application web, HTTP-RPC 8042</text>
+  <line x1="595" y1="62" x2="595" y2="128" stroke="#555" marker-end="url(#a)"/>
+  <text x="588" y="98" font-size="10" fill="#444" text-anchor="end">application web, HTTP-RPC 8044</text>
+  <rect x="20" y="112" width="720" height="208" rx="8" fill="#eef1f6" stroke="#b9c1cf"/>
+  <text x="380" y="106" text-anchor="middle" font-size="10.5" fill="#444">Réseau Ethereum privé — genesis commun — Geth 1.11.6 — --nodiscover + pairs statiques</text>
+  <g font-size="11.5">
+    <rect x="50" y="130" width="230" height="74" rx="6" fill="#fff" stroke="#8a94a6"/>
+    <text x="165" y="150" text-anchor="middle" font-weight="bold">Nœud Université</text>
+    <text x="165" y="167" text-anchor="middle" font-size="10" fill="#444">compte ISSUER — mineur / signataire</text>
+    <text x="165" y="183" text-anchor="middle" font-size="10" fill="#444">10.42.0.11 — P2P 30303 — RPC 8042</text>
+    <rect x="300" y="130" width="160" height="74" rx="6" fill="#fff" stroke="#8a94a6"/>
+    <text x="380" y="150" text-anchor="middle" font-weight="bold">Nœud Ministère</text>
+    <text x="380" y="167" text-anchor="middle" font-size="10" fill="#444">mineur / signataire</text>
+    <text x="380" y="183" text-anchor="middle" font-size="10" fill="#444">10.42.0.12 — 30304 — 8043</text>
+    <rect x="480" y="130" width="230" height="74" rx="6" fill="#fff" stroke="#8a94a6"/>
+    <text x="595" y="150" text-anchor="middle" font-weight="bold">Nœud Vérificateur</text>
+    <text x="595" y="167" text-anchor="middle" font-size="10" fill="#444">lecture — mineur / signataire</text>
+    <text x="595" y="183" text-anchor="middle" font-size="10" fill="#444">10.42.0.13 — P2P 30305 — RPC 8044</text>
+  </g>
+  <text x="290" y="171" text-anchor="middle" font-size="9" fill="#666">P2P</text>
+  <text x="470" y="171" text-anchor="middle" font-size="9" fill="#666">P2P</text>
+  <rect x="50" y="232" width="660" height="72" rx="6" fill="#dfeaf9" stroke="#1f5fbf" stroke-width="1.5"/>
+  <text x="380" y="253" text-anchor="middle" font-size="12" font-weight="bold">Smart contract CertificateRegistry — répliqué sur chaque nœud</text>
+  <text x="380" y="271" text-anchor="middle" font-size="10.5">issueCertificate · issueBatch · revokeCertificate · revokeBatchCertificate (rôle ISSUER)</text>
+  <text x="380" y="288" text-anchor="middle" font-size="10.5">verifyCertificate · verifyBatchCertificate · getBatch (view : lecture libre, sans gas)</text>
+  <g stroke="#8a94a6" stroke-dasharray="3 3"><line x1="165" y1="204" x2="165" y2="232"/><line x1="380" y1="204" x2="380" y2="232"/><line x1="595" y1="204" x2="595" y2="232"/></g>
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#555"/></marker></defs>
+</svg>
+<figcaption>Figure 1 — Architecture : trois nœuds, un registre partagé</figcaption>
+</figure>
+
+<h2 id="arch-acteurs">3.2 Acteurs et rôles</h2>
+<table>
+<caption>Rôle de chaque nœud dans les deux configurations</caption>
+<tr><th>Nœud</th><th>Acteur</th><th>Compte</th><th>Rôle en PoW (Ethash)</th><th>Rôle en PoA (Clique)</th><th>Rôle dans le contrat</th></tr>
+<tr><td>Université</td><td>établissement émetteur</td><td><code>{{= acc.universite.address }}</code></td><td>mineur ; compte déverrouillé pour l'application de délivrance</td><td>signataire ; compte déverrouillé</td><td><code>ISSUER</code></td></tr>
+<tr><td>Ministère</td><td>organisme de contrôle</td><td><code>{{= acc.ministere.address }}</code></td><td>mineur indépendant</td><td>signataire</td><td>aucun</td></tr>
+<tr><td>Vérificateur</td><td>recruteur</td><td><code>{{= acc.verificateur.address }}</code></td><td>mineur ; répond aux lectures</td><td>signataire ; répond aux lectures</td><td>aucun</td></tr>
+<tr><td>(hors nœud)</td><td>administrateur</td><td><code>{{= acc.admin.address }}</code></td><td colspan="2">déploie le contrat ; sa clé reste sur le poste d'administration</td><td><code>ADMIN</code></td></tr>
+</table>
+<p>Le compte qui déploie et administre le contrat est distinct du compte qui émet. La clé d'administration
+ne sert qu'à accorder ou retirer le rôle <code>ISSUER</code> ; elle n'est pas présente sur les nœuds.</p>
+
+<h2 id="arch-flux">3.3 Flux</h2>
+<p><b>Délivrance.</b> La scolarité sélectionne les PDF dans l'application. Le navigateur calcule les
+empreintes SHA-256. Pour un diplôme seul, il envoie <code>issueCertificate(empreinte)</code> au nœud
+Université. Pour une promotion, il construit l'arbre de Merkle, envoie
+<code>issueBatch(identifiant, racine, taille)</code> et génère un fichier de preuve JSON par diplômé. Le
+nœud signe la transaction avec le compte <code>ISSUER</code>.</p>
+<p><b>Vérification.</b> Le recruteur sélectionne le PDF reçu et, pour un diplôme émis par lot, le fichier de
+preuve. Le navigateur calcule l'empreinte et appelle une fonction <code>view</code> du contrat sur le nœud
+Vérificateur. C'est un <code>eth_call</code> : aucune transaction, aucun compte, aucun gas.</p>
+<p><b>Données.</b> Les PDF restent hors chaîne. Sont publiés : l'empreinte ou la racine de Merkle, l'adresse
+de l'émetteur, l'horodatage, la taille du lot, et, en cas de révocation, le motif. Le motif est un texte
+libre saisi par l'établissement : il ne doit pas contenir de donnée personnelle.</p>
+
+<h1 id="choix">4. Choix techniques</h1>
+<table>
+<caption>Choix techniques et justification</caption>
+<tr><th>Élément</th><th>Choix</th><th>Justification</th></tr>
+<tr><td>Client</td><td>Geth 1.11.6</td><td>Le PoW est retiré à partir de Geth 1.12 [14] et la signature Clique à partir de 1.14 [15]. La branche 1.11 accepte les deux moteurs avec le même binaire, ce qui rend la comparaison équitable.</td></tr>
+<tr><td>Exécution des nœuds</td><td>Docker Compose, image officielle <code>ethereum/client-go:v1.11.6</code></td><td>Reproductible sur toute machine. Chaque nœud a sa propre adresse IP : une vraie coupure réseau se simule par <code>docker network disconnect</code>, et <code>docker stats</code> mesure le CPU par nœud.</td></tr>
+<tr><td>Genesis</td><td>écrit pour le projet (<code>network/tools/gen-network.js</code>)</td><td>Forks activés jusqu'à London au bloc 0 ; pas de Shanghai. PoW : <code>chainId</code> 42. PoA : <code>chainId</code> 43, pour qu'une preuve ne puisse pas être présentée sur l'autre réseau.</td></tr>
+<tr><td>Liaison des nœuds</td><td><code>--nodiscover</code> + pairs statiques</td><td>Réseau fermé : aucun nœud inconnu ne peut se joindre par découverte. La liste <code>static-nodes.json</code> du dépôt est injectée dans <code>P2P.StaticNodes</code> (voir 5.2).</td></tr>
+<tr><td>Contrat</td><td>Solidity 0.8.24, <code>evmVersion: "paris"</code>, OpenZeppelin 5.6.1</td><td>Les deux réseaux ne connaissent pas l'instruction PUSH0. <code>AccessControl</code> et <code>MerkleProof</code> sont des briques auditées.</td></tr>
+<tr><td>Tests et déploiement</td><td>Hardhat 2.30, ethers 6, <code>hardhat-gas-reporter</code></td><td>Demandé par le sujet ; tests rapides sur le réseau local, même script de déploiement pour les deux réseaux.</td></tr>
+<tr><td>Application</td><td>HTML + JavaScript (modules ES) + ethers.js, sans framework ni étape de compilation</td><td>Voir ci-dessous.</td></tr>
+</table>
+
+<h2 id="choix-app">Choix de la technologie de l'application</h2>
+<p>Nous avons retenu une application web statique en HTML et JavaScript avec ethers.js, pour quatre
+raisons.</p>
+<ul>
+  <li><b>Le PDF ne quitte pas le poste.</b> L'empreinte est calculée dans le navigateur avec l'API Web Crypto.
+  Il n'y a pas de serveur applicatif qui recevrait les diplômes : le serveur ne fait que distribuer des
+  fichiers statiques.</li>
+  <li><b>Le recruteur n'installe rien.</b> Un navigateur suffit ; il n'a besoin ni de portefeuille ni de
+  compte.</li>
+  <li><b>Une seule implémentation de Merkle.</b> Le même module <code>app/lib/merkle.mjs</code> est chargé par
+  le navigateur, par les scripts en ligne de commande et par les tests Hardhat. La convention de l'arbre ne
+  peut donc pas diverger entre l'application et les tests.</li>
+  <li><b>Même bibliothèque que les tests.</b> ethers.js est déjà utilisé par Hardhat.</li>
+</ul>
+<p>Une application Python avec web3.py aurait demandé une installation côté recruteur ou un serveur qui
+reçoit les fichiers, ce que nous voulions éviter.</p>
+
+<h1 id="reseau">5. Réseau : configuration et synchronisation</h1>
+<h2 id="reseau-genesis">5.1 Genesis et comptes</h2>
+<p>Les deux genesis sont générés par le même script à partir des mêmes comptes. Les quatre comptes
+(administrateur et un compte par nœud) sont préfinancés. Les clés sont des clés de démonstration,
+versionnées pour que le réseau soit reproductible.</p>
+<table>
+<caption>Paramètres des deux genesis</caption>
+<tr><th>Paramètre</th><th>PoW (<code>network/pow/genesis.json</code>)</th><th>PoA (<code>network/poa/genesis.json</code>)</th></tr>
+<tr><td>Moteur</td><td>Ethash</td><td>Clique</td></tr>
+<tr><td><code>chainId</code> / <code>networkid</code></td><td>42</td><td>43</td></tr>
+<tr><td>Difficulté initiale</td><td><code>0x200000</code> (2 097 152)</td><td>1 (fixée par Clique : 2 à son tour, 1 hors tour)</td></tr>
+<tr><td>Paramètres propres</td><td>1 thread de minage par nœud</td><td>période 5 s, époque 30 000, 3 signataires dans <code>extraData</code></td></tr>
+<tr><td>Limite de gas par bloc</td><td colspan="2">30 000 000</td></tr>
+<tr><td>Forks</td><td colspan="2">Homestead à London au bloc 0 ; pas de Shanghai</td></tr>
+</table>
+<p><b>Difficulté PoW.</b> Avec une première valeur de <code>0x80000</code>, les trois mineurs produisaient un
+bloc toutes les 2,7 s en moyenne, ce qui multiplie les blocs concurrents. Nous avons estimé la puissance
+totale à environ 190 000 hachages par seconde (difficulté divisée par le temps de bloc) et retenu
+<code>0x200000</code>, qui donne un temps de bloc de l'ordre de dix secondes.</p>
+<p><b>Nombre de signataires Clique.</b> Les trois nœuds sont signataires. Avec N signataires, Clique interdit
+à un signataire de signer plus d'un bloc sur ⌊N/2⌋+1 blocs consécutifs [13]. Avec N = 3, il faut donc au
+moins deux signataires actifs : le réseau tolère une panne. Avec deux signataires seulement, l'arrêt d'un
+seul aurait bloqué la chaîne. Ce choix est vérifié expérimentalement en 9.3.</p>
+
+<h2 id="reseau-demarrage">5.2 Démarrage et liaison des nœuds</h2>
+<p>Chaque nœud est un conteneur lancé par <code>network/entrypoint.sh</code>. Au premier démarrage, le script
+initialise la base à partir du genesis commun (<code>geth init</code>) et importe le compte du nœud. Il
+lance ensuite Geth avec <code>--nodiscover</code>, l'identité réseau du nœud (<code>--nodekey</code>),
+l'HTTP-RPC limité à <code>eth,net,web3</code> et le minage (<code>--mine</code>).</p>
+<p><b>Liaison.</b> Sans liaison explicite, des nœuds lancés avec <code>--nodiscover</code> ne se voient pas.
+Notre premier essai l'a montré : chaque nœud Clique produisait sa propre chaîne, avec trois hash différents
+pour le bloc 1. La cause était un message du journal de Geth 1.11.6 :</p>
+<pre>ERROR The static-nodes.json file is deprecated and ignored. Use P2P.StaticNodes in config.toml instead.</pre>
+<p>Le script de démarrage lit donc <code>network/static-nodes.json</code>, retire l'enode du nœud courant et
+écrit la liste dans la clé <code>P2P.StaticNodes</code> d'un <code>config.toml</code>. La commande
+<code>admin.addPeer("enode://…")</code>, depuis la console d'un nœud, reste utilisable comme alternative
+manuelle.</p>
+<p><b>DAG Ethash.</b> En PoW, un service du fichier Compose pré-génère le DAG (époques 0 et 1) dans un volume
+partagé par les trois nœuds. Sans cela, chaque nœud le calculerait séparément et la mesure du CPU serait
+faussée par ce calcul.</p>
+
+<h2 id="reseau-preuves">5.3 Preuves de connectivité et de synchronisation</h2>
+<p>Le script <code>network/scripts/check-sync.sh</code> interroge la console de chaque nœud : nombre de pairs,
+<code>admin.peers</code>, <code>eth.blockNumber</code>, puis le hash d'un même bloc sur les trois nœuds. Les
+sorties ci-dessous sont les sorties réelles, enregistrées dans <code>results/</code>.</p>
+<h3>Configuration PoW</h3>
+<pre class="term">{{file results/pow/sync-proof.txt}}</pre>
+<h3>Configuration PoA</h3>
+<pre class="term">{{file results/poa/sync-proof.txt}}</pre>
+<p>Dans les deux configurations, chaque nœud voit ses deux pairs et les trois nœuds ont le même hash à la
+même hauteur.</p>
+
+<h1 id="contrat">6. Smart contract : conception et implémentation</h1>
+<h2 id="contrat-donnees">6.1 Modèle de données</h2>
+<p>Le contrat <code>CertificateRegistry</code> (<code>contracts/CertificateRegistry.sol</code>) tient trois
+tables.</p>
+<table>
+<caption>Structures de stockage du contrat</caption>
+<tr><th>Table</th><th>Clé</th><th>Contenu</th><th>Rôle</th></tr>
+<tr><td><code>_certificates</code></td><td>empreinte SHA-256</td><td>émetteur, date d'émission</td><td>diplômes émis individuellement</td></tr>
+<tr><td><code>_batches</code></td><td>identifiant de lot</td><td>racine de Merkle, émetteur, date, taille</td><td>promotions</td></tr>
+<tr><td><code>_revocations</code></td><td>empreinte SHA-256</td><td>auteur, date, motif</td><td>révocations, quel que soit le mode d'émission</td></tr>
+</table>
+<p>La table des révocations est séparée de celle des émissions. C'est ce qui permet de révoquer un seul
+diplôme d'un lot : le lot n'enregistre que sa racine, et la révocation porte sur l'empreinte du diplôme
+concerné. L'identifiant de lot est le <code>keccak256</code> d'un libellé non personnel, par exemple
+« GL5-2027 ».</p>
+
+<h2 id="contrat-roles">6.2 Contrôle d'accès</h2>
+<p>Le contrat hérite d'<code>AccessControl</code> d'OpenZeppelin. <code>DEFAULT_ADMIN_ROLE</code> joue le rôle
+ADMIN : il accorde et retire les autorisations. <code>ISSUER_ROLE</code> autorise l'émission et la
+révocation. Le constructeur donne ADMIN au déployeur et ISSUER au compte du nœud Université. L'ADMIN n'a
+pas le rôle ISSUER : il ne peut pas émettre lui-même, ce que vérifie un test.</p>
+
+<h2 id="contrat-fonctions">6.3 Fonctions</h2>
+<table>
+<caption>Interface du contrat</caption>
+<tr><th>Fonction</th><th>Accès</th><th>Comportement</th></tr>
+<tr><td><code>issueCertificate(docHash)</code></td><td>ISSUER</td><td>Enregistre l'empreinte. Rejette l'empreinte nulle et une empreinte déjà émise (<code>CertificateAlreadyIssued</code>).</td></tr>
+<tr><td><code>issueBatch(batchId, root, size)</code></td><td>ISSUER</td><td>Enregistre la racine d'une promotion. Rejette un identifiant déjà utilisé, une racine nulle, une taille nulle.</td></tr>
+<tr><td><code>revokeCertificate(docHash, reason)</code></td><td>ISSUER</td><td>Révoque un diplôme émis individuellement. Motif obligatoire ; double révocation rejetée.</td></tr>
+<tr><td><code>revokeBatchCertificate(batchId, docHash, proof, reason)</code></td><td>ISSUER</td><td>Révoque un diplôme d'un lot. La preuve de Merkle est exigée : on ne peut révoquer qu'une empreinte qui appartient au lot.</td></tr>
+<tr><td><code>verifyCertificate(docHash)</code></td><td>libre, <code>view</code></td><td>Retourne le statut (Inconnu, Valide, Révoqué), l'émetteur, les dates et le motif.</td></tr>
+<tr><td><code>verifyBatchCertificate(batchId, docHash, proof)</code></td><td>libre, <code>view</code></td><td>Même retour ; Inconnu si le lot n'existe pas ou si la preuve est incorrecte.</td></tr>
+<tr><td><code>getBatch(batchId)</code>, <code>leafOf(docHash)</code></td><td>libre</td><td>Lecture d'un lot ; calcul de la feuille associée à une empreinte.</td></tr>
+</table>
+<p>Les erreurs sont des erreurs personnalisées Solidity (<code>error CertificateAlreadyIssued(bytes32)</code>,
+etc.). Elles coûtent moins de gas qu'un message texte et l'application les décode pour afficher la cause
+exacte d'un rejet.</p>
+
+<h2 id="contrat-evenements">6.4 Événements</h2>
+<pre>event CertificateIssued(bytes32 indexed docHash, address indexed issuer, uint64 issuedAt);
+event BatchIssued(bytes32 indexed batchId, bytes32 indexed merkleRoot, address indexed issuer, uint32 size, uint64 issuedAt);
+event CertificateRevoked(bytes32 indexed docHash, bytes32 indexed batchId, address indexed revokedBy, string reason, uint64 revokedAt);</pre>
+<p>Chaque opération d'écriture laisse une trace consultable et filtrable par empreinte, par lot ou par
+auteur. Les changements de rôle sont tracés par les événements d'<code>AccessControl</code>
+(<code>RoleGranted</code>, <code>RoleRevoked</code>).</p>
+
+<h2 id="contrat-merkle">6.5 Convention de l'arbre de Merkle</h2>
+<p>Le sujet demande de préciser la convention et de vérifier qu'elle est la même des deux côtés. Elle est
+fixée ainsi.</p>
+<ul>
+  <li><b>Feuille</b> : <code>keccak256(bytes.concat(keccak256(abi.encode(empreinteSHA256))))</code>.
+  L'empreinte du PDF reste un SHA-256 ; elle est ensuite hachée deux fois en Keccak-256 pour entrer dans
+  l'arbre.</li>
+  <li><b>Nœud interne</b> : <code>keccak256(min(a, b) ‖ max(a, b))</code>. Les deux fils sont triés avant
+  d'être hachés. La preuve est donc une simple liste ordonnée de hashs, de la feuille vers la racine, sans
+  indication gauche ou droite.</li>
+  <li><b>Forme de l'arbre</b> : les feuilles sont triées, puis rangées dans un arbre binaire complet stocké en
+  tableau. Il n'y a pas de duplication de la dernière feuille quand leur nombre est impair.</li>
+</ul>
+<p><b>Pourquoi le double hachage.</b> La documentation de <code>MerkleProof</code> [11] met en garde : si une
+feuille fait 64 octets avant hachage, une paire de nœuds internes peut être présentée comme une feuille.
+Le double hachage, qui est la convention de la bibliothèque <code>@openzeppelin/merkle-tree</code> [12],
+écarte ce cas. Un test présente un nœud interne comme un diplôme et vérifie qu'il est refusé.</p>
+<p><b>Cohérence vérifiée.</b> Côté contrat, la vérification utilise <code>MerkleProof.verifyCalldata</code>.
+Côté application, l'arbre est construit par notre module <code>app/lib/merkle.mjs</code>. Un test compare,
+pour des lots de 1, 2, 3, 7, 10 et 33 diplômes, la racine et toutes les preuves de notre module avec celles
+de <code>@openzeppelin/merkle-tree</code>, et la feuille avec celle calculée par le contrat. Les trois
+coïncident.</p>
+
+<h2 id="contrat-deploiement">6.6 Compilation et déploiement</h2>
+<p>Le compilateur est configuré avec <code>evmVersion: "paris"</code>. Le script
+<code>scripts/deploy.js</code> déploie le contrat avec le compte administrateur, enregistre l'adresse dans
+<code>deployments/</code> et exporte l'ABI pour l'application.</p>
+<table>
+<caption>Déploiements sur les deux réseaux privés</caption>
+<tr><th>Réseau</th><th>chainId</th><th>Adresse du contrat</th><th class="r">Bloc</th><th class="r">Gas</th></tr>
+<tr><td>PoW</td><td>{{= dep.pow.chainId }}</td><td><code>{{= dep.pow.address }}</code></td><td class="r">{{= dep.pow.blockNumber }}</td><td class="r">{{= n(dep.pow.gasUsed) }}</td></tr>
+<tr><td>PoA</td><td>{{= dep.poa.chainId }}</td><td><code>{{= dep.poa.address }}</code></td><td class="r">{{= dep.poa.blockNumber }}</td><td class="r">{{= n(dep.poa.gasUsed) }}</td></tr>
+</table>
+<p>L'adresse est la même sur les deux réseaux : elle ne dépend que de l'adresse du déployeur et de son
+numéro de transaction, identiques dans les deux cas. C'est une raison de plus d'avoir deux
+<code>chainId</code> distincts : le fichier de preuve contient l'adresse <i>et</i> le <code>chainId</code>.</p>
+
+<h1 id="application">7. Application de délivrance et de vérification</h1>
+<h2 id="app-structure">7.1 Structure</h2>
+<table>
+<caption>Composants de l'application</caption>
+<tr><th>Composant</th><th>Fichier</th><th>Rôle</th></tr>
+<tr><td>Bibliothèque Merkle</td><td><code>app/lib/merkle.mjs</code></td><td>empreinte SHA-256, feuilles, arbre, preuve, vérification locale</td></tr>
+<tr><td>Logique de vérification</td><td><code>app/lib/registry.mjs</code></td><td>contrôles et appels au contrat, communs au web et à la ligne de commande</td></tr>
+<tr><td>Délivrance (web)</td><td><code>app/web/issuer.html</code></td><td>émission individuelle, émission par lot, preuves JSON, révocation — nœud Université (8042)</td></tr>
+<tr><td>Vérification (web)</td><td><code>app/web/verifier.html</code></td><td>vérification en lecture seule — nœud Vérificateur (8044)</td></tr>
+<tr><td>Scripts</td><td><code>app/cli/*.mjs</code></td><td>mêmes opérations en ligne de commande ; génération de diplômes fictifs</td></tr>
+<tr><td>Scénarios</td><td><code>app/e2e/scenarios.mjs</code></td><td>joue les scénarios 1 à 6 dans l'application web</td></tr>
+</table>
+
+<h2 id="app-delivrance">7.2 Délivrance</h2>
+<p>La page de délivrance calcule l'empreinte de chaque PDF sélectionné et l'affiche. Avec un seul fichier,
+elle propose l'émission individuelle. Avec plusieurs fichiers, elle construit l'arbre, affiche la racine et
+propose l'émission de la promotion. Avant tout envoi, l'opération est simulée par un <code>eth_call</code> au
+nom du compte choisi : si le contrat la refuse, la cause est affichée et rien n'est envoyé.</p>
+{{img captures/poa-emission-lot.png | Émission d'une promotion de 10 diplômes : empreintes, racine de Merkle, reçu de transaction et fichiers de preuve}}
+<p>Après l'émission d'un lot, la page génère un fichier de preuve par diplômé. Son contenu :</p>
+<pre>{{file proofs/GL5-2027-chain43/diplome-GL5-2027-004.proof.json}}</pre>
+<p>Il contient les champs demandés par le sujet : identifiant du lot, empreinte SHA-256, preuve de Merkle
+(liste ordonnée), racine, adresse du contrat et <code>chainId</code>. Les fichiers de preuve de la promotion
+fictive de 12 diplômes sont dans <code>proofs/</code>.</p>
+
+<h2 id="app-verification">7.3 Vérification</h2>
+<p>La vérification suit toujours les mêmes étapes.</p>
+<ol>
+  <li>Calcul de l'empreinte SHA-256 du PDF dans le navigateur.</li>
+  <li>Sans fichier de preuve : appel de <code>verifyCertificate(empreinte)</code>.</li>
+  <li>Avec fichier de preuve : contrôles de cohérence (le <code>chainId</code> et l'adresse du contrat sont ceux
+  du réseau interrogé ; l'empreinte du PDF est celle de la preuve ; la racine de la preuve est celle
+  enregistrée pour ce lot), puis appel de <code>verifyBatchCertificate(lot, empreinte, preuve)</code>.</li>
+  <li>Affichage du verdict : <b>Valide</b>, <b>Révoqué</b> (avec date et motif) ou <b>Inconnu ou invalide</b>
+  (avec la raison).</li>
+</ol>
+<p>Le verdict vient toujours du contrat. Les contrôles locaux ne servent qu'à donner un message précis.
+Tous les appels sont des <code>eth_call</code> adressés au nœud Vérificateur : ce nœud n'expose aucun compte
+à l'application et le recruteur ne dépense aucun gas.</p>
+
+<h1 id="tests">8. Tests fonctionnels</h1>
+<h2 id="tests-unitaires">8.1 Tests unitaires du contrat</h2>
+<p>La suite Hardhat (<code>test/CertificateRegistry.test.js</code>) compte 19 tests, tous réussis. Elle couvre
+les huit cas demandés par le sujet, repérés T1 à T8, et des cas supplémentaires.</p>
+<table>
+<caption>Couverture des huit cas de test demandés</caption>
+<tr><th>#</th><th>Cas demandé</th><th>Ce que le test vérifie</th></tr>
+<tr><td>T1</td><td>émission d'un diplôme</td><td>la transaction réussit et l'événement <code>CertificateIssued</code> porte l'empreinte et l'émetteur</td></tr>
+<tr><td>T2</td><td>double émission</td><td>rejet avec <code>CertificateAlreadyIssued(empreinte)</code></td></tr>
+<tr><td>T3</td><td>émission par un compte non autorisé</td><td>rejet avec <code>AccessControlUnauthorizedAccount</code>, pour un compte quelconque, pour l'ADMIN et pour <code>issueBatch</code></td></tr>
+<tr><td>T4</td><td>vérification d'un diplôme</td><td>statut Valide, émetteur et date corrects ; une empreinte différente donne Inconnu</td></tr>
+<tr><td>T5</td><td>révocation d'un diplôme</td><td>événement <code>CertificateRevoked</code> avec le motif</td></tr>
+<tr><td>T6</td><td>vérification d'un diplôme révoqué</td><td>statut Révoqué, motif et date retournés</td></tr>
+<tr><td>T7</td><td>preuve de Merkle valide</td><td>les 10 diplômes d'un lot sont Valides avec la preuve générée par l'application</td></tr>
+<tr><td>T8</td><td>preuve de Merkle incorrecte</td><td>Inconnu pour : preuve altérée, preuve d'un autre diplôme, preuve tronquée, preuve vide, PDF modifié, lot inconnu</td></tr>
+</table>
+<p>Les autres tests vérifient l'attribution et le retrait des rôles, le rejet de l'empreinte nulle, le
+caractère <code>view</code> des fonctions de vérification, les cas d'erreur de la révocation, la révocation
+d'un seul diplôme d'un lot (les neuf autres restent valides), le refus d'un nœud interne présenté comme
+une feuille et l'identité de convention avec <code>@openzeppelin/merkle-tree</code>.</p>
+<pre class="term">{{log results/gas-report.txt | Solc version | Deployments}}</pre>
+<p>Le tableau ci-dessus est la sortie de <code>hardhat-gas-reporter</code> pendant l'exécution des tests.</p>
+
+<h2 id="tests-scenarios">8.2 Scénarios de validation</h2>
+<p>Les huit scénarios du sujet ont été joués sur les deux réseaux. Les scénarios 1 à 6 sont joués dans
+l'application web par un script qui pilote Chrome (<code>app/e2e/scenarios.mjs</code>) ; les scénarios 7 et 8
+par le script de résilience. Des PDF neufs sont générés à chaque exécution.</p>
+<table>
+<caption>Résultat des huit scénarios de validation sur les deux réseaux</caption>
+<tr><th>#</th><th>Scénario</th><th>Résultat attendu</th><th>PoW</th><th>PoA</th></tr>
+<tr><td>1</td><td>diplôme émis par le nœud Université, vérifié depuis le nœud Vérificateur</td><td>Valide</td><td>{{= scen.pow.results[0].verdict }}</td><td>{{= scen.poa.results[0].verdict }}</td></tr>
+<tr><td>2</td><td>PDF modifié (un octet ajouté)</td><td>rejet</td><td>{{= scen.pow.results[1].verdict }}</td><td>{{= scen.poa.results[1].verdict }}</td></tr>
+<tr><td>3</td><td>diplôme révoqué</td><td>Révoqué</td><td>{{= scen.pow.results[2].verdict }}</td><td>{{= scen.poa.results[2].verdict }}</td></tr>
+<tr><td>4</td><td>émission par un compte non autorisé (compte du Ministère)</td><td>rejet</td><td colspan="2">rejet : <code>AccessControlUnauthorizedAccount</code></td></tr>
+<tr><td>5</td><td>diplôme émis par lot, vérifié avec sa preuve</td><td>Valide</td><td>{{= scen.pow.results[4].verdict }}</td><td>{{= scen.poa.results[4].verdict }}</td></tr>
+<tr><td>6</td><td>preuve de Merkle modifiée (un caractère)</td><td>rejet</td><td>{{= scen.pow.results[5].verdict }}</td><td>{{= scen.poa.results[5].verdict }}</td></tr>
+<tr><td>7</td><td>nœud arrêté puis redémarré</td><td>resynchronisation</td><td>resynchronisé (voir 9.3)</td><td>resynchronisé (voir 9.3)</td></tr>
+<tr><td>8</td><td>partition réseau puis reconnexion</td><td>convergence</td><td>réorganisation, puis même chaîne</td><td>pas de fourche, puis même chaîne</td></tr>
+</table>
+<p>Pour le scénario 4, nous avons aussi envoyé une transaction réelle depuis le compte du Ministère
+(<code>app/cli/unauthorized.mjs</code>). Elle est minée avec le statut 0 (échec), consomme 24 385 gas, et
+l'empreinte reste Inconnue : le refus est appliqué par le contrat, pas seulement par l'interface.</p>
+{{img captures/poa-scenario-1.png | Scénario 1 — diplôme valide, vérifié sur le nœud Vérificateur | half}}
+{{img captures/poa-scenario-3.png | Scénario 3 — diplôme révoqué, avec date et motif | half}}
+{{img captures/poa-scenario-4.png | Scénario 4 — émission refusée pour un compte sans rôle ISSUER | half}}
+{{img captures/poa-scenario-6.png | Scénario 6 — preuve de Merkle modifiée, rejetée | half}}
+
+<h1 id="resultats">9. Résultats expérimentaux</h1>
+<h2 id="res-conditions">9.1 Comparaison des mécanismes de consensus</h2>
+<h3>Conditions de mesure</h3>
+<table>
+<caption>Conditions de mesure</caption>
+<tr><th>Élément</th><th>Valeur</th></tr>
+<tr><td>Machine</td><td>{{= pow.conditions.machine }}</td></tr>
+<tr><td>Conteneurs</td><td>{{= pow.conditions.docker }} ; 10 CPU et 11,7 Gio de mémoire alloués à la machine virtuelle Docker ; aucune limite par conteneur</td></tr>
+<tr><td>Geth</td><td>{{= pow.conditions.geth }}</td></tr>
+<tr><td>PoW</td><td>{{= pow.conditions.consensus }}. Difficulté pendant la mesure : {{= n(Math.round(pow.conditions.difficultyDuringRun.min)) }} à {{= n(Math.round(pow.conditions.difficultyDuringRun.max)) }}</td></tr>
+<tr><td>PoA</td><td>{{= poa.conditions.consensus }}</td></tr>
+<tr><td>Protocole</td><td>{{= pow.blockTime.byTimestamp.n }} intervalles de bloc consécutifs ; {{= pow.confirmation.n }} transactions <code>issueCertificate</code> envoyées une par une au nœud Université, avec une attente aléatoire de 0 à 4 s avant chaque envoi ; CPU relevé par <code>docker stats</code> toutes les 3 s environ pendant toute la mesure</td></tr>
+</table>
+<p>La difficulté PoW pendant la mesure est inférieure à celle du genesis. Entre le démarrage du réseau et la
+mesure, la machine est restée inactive plusieurs heures et très peu de blocs ont été produits ; nous
+pensons qu'elle s'est mise en veille. Ethash baisse la difficulté quand les blocs sont lents. La mesure a
+ensuite été lancée avec la mise en veille désactivée (<code>caffeinate</code>).</p>
+
+<h3>Résultats</h3>
+<table>
+<caption>Comparaison PoW / PoA (moyenne ± écart-type)</caption>
+<tr><th>Mesure</th><th class="r">PoW (Ethash)</th><th class="r">PoA (Clique)</th><th class="r">n</th></tr>
+<tr><td>Temps entre deux blocs, d'après l'horodatage des blocs (s)</td><td class="r">{{= ms(pow.blockTime.byTimestamp) }}</td><td class="r">{{= ms(poa.blockTime.byTimestamp) }}</td><td class="r">{{= pow.blockTime.byTimestamp.n }}</td></tr>
+<tr><td>— minimum / maximum (s)</td><td class="r">{{= pow.blockTime.byTimestamp.min }} / {{= pow.blockTime.byTimestamp.max }}</td><td class="r">{{= poa.blockTime.byTimestamp.min }} / {{= poa.blockTime.byTimestamp.max }}</td><td class="r"></td></tr>
+<tr><td>Temps entre deux blocs, d'après l'heure d'arrivée au nœud Université (s)</td><td class="r">{{= ms(pow.blockTime.byArrival) }}</td><td class="r">{{= ms(poa.blockTime.byArrival, 2) }}</td><td class="r">{{= pow.blockTime.byArrival.n }}</td></tr>
+<tr><td>Délai de confirmation d'une transaction (s)</td><td class="r">{{= ms(pow.confirmation) }}</td><td class="r">{{= ms(poa.confirmation) }}</td><td class="r">{{= pow.confirmation.n }}</td></tr>
+<tr><td>— minimum / maximum (s)</td><td class="r">{{= f(pow.confirmation.min) }} / {{= f(pow.confirmation.max) }}</td><td class="r">{{= f(poa.confirmation.min) }} / {{= f(poa.confirmation.max) }}</td><td class="r"></td></tr>
+<tr><td>CPU nœud Université (% d'un cœur)</td><td class="r">{{= ms(pow.cpuPercent.universite) }}</td><td class="r">{{= ms(poa.cpuPercent.universite, 2) }}</td><td class="r">{{= pow.cpuPercent.universite.n }} / {{= poa.cpuPercent.universite.n }}</td></tr>
+<tr><td>CPU nœud Ministère (% d'un cœur)</td><td class="r">{{= ms(pow.cpuPercent.ministere) }}</td><td class="r">{{= ms(poa.cpuPercent.ministere, 2) }}</td><td class="r">{{= pow.cpuPercent.ministere.n }} / {{= poa.cpuPercent.ministere.n }}</td></tr>
+<tr><td>CPU nœud Vérificateur (% d'un cœur)</td><td class="r">{{= ms(pow.cpuPercent.verificateur) }}</td><td class="r">{{= ms(poa.cpuPercent.verificateur, 2) }}</td><td class="r">{{= pow.cpuPercent.verificateur.n }} / {{= poa.cpuPercent.verificateur.n }}</td></tr>
+</table>
+<p>Le temps d'arrivée est mesuré par interrogation du nœud toutes les 100 ms. En PoW, deux blocs minés à
+moins d'une seconde d'intervalle peuvent porter des horodatages distincts d'une seconde alors qu'ils
+arrivent presque ensemble : c'est pourquoi les deux mesures diffèrent.</p>
+{{img figures/consensus.png | Temps de bloc et délai de confirmation : toutes les mesures, PoW et PoA}}
+{{img figures/cpu.png | Charge CPU de chaque nœud dans les deux configurations}}
+
+<h3>Analyse</h3>
+<p><b>Temps de bloc.</b> En Clique, l'intervalle est exactement la période configurée : 5 s, écart-type nul
+sur les horodatages. En Ethash, la moyenne est proche de la cible du protocole, mais l'écart-type est du
+même ordre que la moyenne, avec des intervalles de 1 s à 69 s. C'est le comportement attendu : trouver un
+bloc est un tirage aléatoire, et le temps d'attente suit à peu près une loi exponentielle, dont
+l'écart-type est égal à la moyenne.</p>
+<p><b>Délai de confirmation.</b> Il suit le temps de bloc. En PoA il reste borné : entre
+{{= f(poa.confirmation.min) }} s et {{= f(poa.confirmation.max) }} s, soit au plus un peu moins de deux
+périodes. Une transaction entre dans le prochain bloc ou, si elle arrive pendant que ce bloc est déjà en
+préparation, dans le suivant ; cette dernière explication est notre interprétation des valeurs supérieures
+à 5 s. En PoW, le délai est imprévisible : de {{= f(pow.confirmation.min) }} s à
+{{= f(pow.confirmation.max) }} s.</p>
+<p><b>CPU.</b> En PoW, chaque nœud consomme en permanence un cœur entier : c'est le thread de minage, qui
+travaille même quand il n'y a aucune transaction. En PoA, la charge est de l'ordre d'un millième de cœur.
+Sur une machine à 10 cœurs, le réseau PoW mobilise 30 % de la puissance disponible pour un service
+identique.</p>
+<p><b>Répartition des blocs.</b> En PoW, sur les 30 blocs observés, le Vérificateur et le Ministère en ont
+miné 12 chacun et l'Université 6 : la répartition suit la puissance de calcul et le hasard. En Clique, les
+signataires se relaient à tour de rôle. Le champ <code>miner</code> des blocs Clique vaut zéro : le
+signataire est dans la signature de l'en-tête.</p>
+<p><b>Comportement du réseau.</b> En PoW, des blocs concurrents apparaissent même sans panne, quand deux
+mineurs trouvent un bloc presque en même temps ; un nœud abandonne alors son bloc pour suivre la chaîne la
+plus lourde. Une confirmation unique n'est donc pas définitive. En Clique, nous n'avons observé aucune
+fourche en fonctionnement normal.</p>
+
+<h2 id="res-gas">9.2 Coût d'émission</h2>
+<p>Le script <code>experiments/gas-benchmark.js</code> déploie un contrat neuf puis, pour chaque taille N,
+émet N diplômes un par un et additionne les <code>gasUsed</code> des reçus, puis émet la même promotion en
+une transaction par sa racine de Merkle. Les valeurs relevées sur le réseau local Hardhat et sur le réseau
+privé PoA (Geth) sont identiques, comme attendu puisque le gas est déterministe.</p>
+<table>
+<caption>Gas consommé (gasUsed des reçus) selon la taille de la promotion</caption>
+<tr><th class="r">N</th><th class="r">N émissions individuelles</th><th class="r">1 émission par lot</th><th class="r">Rapport</th><th class="r">Longueur de la preuve (hashs)</th><th class="r">Gas sur le réseau PoA (individuel / lot)</th></tr>
+<tr><td class="r">{{= gas.rows[0].n }}</td><td class="r">{{= n(gas.rows[0].individualTotal) }}</td><td class="r">{{= n(gas.rows[0].batch) }}</td><td class="r">{{= f(gas.rows[0].ratio, 2) }}</td><td class="r">{{= gas.rows[0].proofLength }}</td><td class="r">{{= n(gasPoa.rows[0].individualTotal) }} / {{= n(gasPoa.rows[0].batch) }}</td></tr>
+<tr><td class="r">{{= gas.rows[1].n }}</td><td class="r">{{= n(gas.rows[1].individualTotal) }}</td><td class="r">{{= n(gas.rows[1].batch) }}</td><td class="r">{{= f(gas.rows[1].ratio, 1) }}</td><td class="r">{{= gas.rows[1].proofLength }}</td><td class="r">{{= n(gasPoa.rows[1].individualTotal) }} / {{= n(gasPoa.rows[1].batch) }}</td></tr>
+<tr><td class="r">{{= gas.rows[2].n }}</td><td class="r">{{= n(gas.rows[2].individualTotal) }}</td><td class="r">{{= n(gas.rows[2].batch) }}</td><td class="r">{{= f(gas.rows[2].ratio, 1) }}</td><td class="r">{{= gas.rows[2].proofLength }}</td><td class="r">{{= n(gasPoa.rows[2].individualTotal) }} / {{= n(gasPoa.rows[2].batch) }}</td></tr>
+<tr><td class="r">{{= gas.rows[3].n }}</td><td class="r">{{= n(gas.rows[3].individualTotal) }}</td><td class="r">{{= n(gas.rows[3].batch) }}</td><td class="r">{{= f(gas.rows[3].ratio, 1) }}</td><td class="r">{{= gas.rows[3].proofLength }}</td><td class="r">{{= n(gasPoa.rows[3].individualTotal) }} / {{= n(gasPoa.rows[3].batch) }}</td></tr>
+</table>
+{{img figures/gas.png | Gas consommé en fonction du nombre de diplômes}}
+<h3>Analyse</h3>
+<p><b>Émission individuelle.</b> Un diplôme coûte {{= n(gas.rows[0].individualTotal) }} gas : 21 000 de coût
+fixe de transaction, l'écriture d'un emplacement de stockage neuf (émetteur et date tiennent dans un seul
+emplacement de 32 octets), l'événement et le contrôle du rôle. Le coût d'une promotion est strictement
+proportionnel à N. Les très légers écarts d'un diplôme à l'autre ({{= n(gas.rows[3].individualMin) }} à
+{{= n(gas.rows[3].individualMax) }} gas) viennent des octets nuls de l'empreinte, facturés moins cher dans
+les données de la transaction.</p>
+<p><b>Émission par lot.</b> Le coût est constant : {{= n(gas.rows[3].batch) }} gas, que la promotion compte
+10 ou 100 diplômes. Seuls la racine, l'émetteur, la date et la taille sont écrits. La valeur relevée pour
+N = 50 est inférieure de 12 gas ; nous l'attribuons à un octet nul dans la racine de ce lot.</p>
+<p><b>Seuil de rentabilité.</b> Pour un seul diplôme, le lot coûte plus cher que l'émission individuelle
+({{= n(gas.rows[0].batch) }} contre {{= n(gas.rows[0].individualTotal) }}) : il écrit deux emplacements au lieu
+d'un. Dès deux diplômes, le lot est moins cher. Pour 100 diplômes, il coûte
+{{= f(gas.rows[3].ratio, 0) }} fois moins.</p>
+<p><b>Ce que le lot déplace.</b> Le gain n'est pas gratuit. Le travail est reporté hors chaîne : c'est
+l'établissement qui construit l'arbre, et chaque diplômé doit conserver son fichier de preuve et le
+transmettre avec son diplôme. La preuve reste courte : {{= gas.rows[3].proofLength }} hashs de 32 octets pour
+100 diplômes, soit ⌈log₂ N⌉. La vérification, elle, reste gratuite dans les deux modes.</p>
+<p><b>Révocation.</b> Révoquer un diplôme émis individuellement coûte {{= n(gas.rows[3].revokeIndividual) }} gas.
+Révoquer un diplôme d'un lot de 100 coûte {{= n(gas.rows[3].revokeInBatch) }} gas, car le contrat vérifie
+d'abord la preuve de Merkle. Les révocations étant rares, ce surcoût est négligeable.</p>
+<p><b>Intérêt sur un réseau privé.</b> Sur un réseau privé le gas n'a pas de prix de marché. Il reste une
+mesure de la charge : avec une limite de 30 millions de gas par bloc, un bloc contient au plus environ
+{{= n(Math.floor(30000000 / Number(gas.rows[0].individualTotal))) }} émissions individuelles, contre
+{{= n(Math.floor(30000000 / Number(gas.rows[3].batch))) }} promotions de taille quelconque. L'émission par lot
+réduit aussi la croissance de l'état que tous les nœuds doivent conserver.</p>
+
+<h2 id="res-resilience">9.3 Tests de résilience</h2>
+<p>Les quatre tests sont automatisés par <code>experiments/resilience.sh</code>, exécuté sur chaque réseau.
+Chaque phase d'observation dure 60 s. Les journaux complets sont dans
+<code>results/pow/resilience.log</code> et <code>results/poa/resilience.log</code>.</p>
+<h3>Protocole et commandes</h3>
+<table>
+<caption>Protocole des tests de résilience</caption>
+<tr><th>Test</th><th>Commandes</th><th>Observations relevées</th></tr>
+<tr><td>T1 — arrêt puis redémarrage d'un nœud</td><td><code>docker stop &lt;réseau&gt;-verificateur</code>, 60 s, <code>docker start …</code></td><td>blocs produits pendant l'arrêt ; temps de resynchronisation ; hash d'un même bloc sur les trois nœuds</td></tr>
+<tr><td>T2 — déconnexion temporaire</td><td><code>docker network disconnect diplomes-&lt;réseau&gt;-net &lt;réseau&gt;-ministere</code>, 60 s, <code>docker network connect --ip 10.42.0.12 …</code></td><td>hauteur et hash de tête de chaque nœud, nombre de pairs, réorganisations</td></tr>
+<tr><td>T3 — partition {Université, Ministère} | {Vérificateur}</td><td>déconnexion du Vérificateur ; une transaction envoyée de chaque côté ; 60 s ; reconnexion</td><td>blocs produits de chaque côté, hash du premier bloc après la séparation, sort des deux transactions, réorganisations journalisées par Geth</td></tr>
+<tr><td>T4 — arrêt de signataires (PoA)</td><td><code>docker stop poa-ministere</code>, 60 s, <code>docker stop poa-verificateur</code>, 60 s, redémarrage</td><td>blocs produits, intervalles, difficultés, transactions en attente</td></tr>
+</table>
+<p>L'état de chaque nœud est lu par sa console IPC (<code>eth.getBlock("latest")</code>,
+<code>net.peerCount</code>, <code>txpool.status</code>), qui reste accessible quand le nœud est coupé du
+réseau. Les transactions de test sont signées hors ligne puis injectées par
+<code>eth.sendRawTransaction</code>.</p>
+
+<h3>Synthèse des observations</h3>
+<table>
+<caption>Résultats des tests de résilience</caption>
+<tr><th>Test</th><th>PoW (Ethash)</th><th>PoA (Clique)</th></tr>
+<tr><td>T1 — arrêt du Vérificateur pendant 60 s</td><td>3 blocs produits par les deux mineurs restants ; resynchronisation en 10 s après redémarrage</td><td>12 blocs produits, rythme inchangé ; resynchronisation en 9 s</td></tr>
+<tr><td>T2 — Ministère isolé pendant 60 s</td><td>Les deux côtés minent. Le Ministère seul atteint le bloc 198, les deux autres le bloc 196. À la reconnexion, les trois nœuds convergent en 6 s vers la chaîne du Ministère.</td><td>Le Ministère produit un seul bloc (129) puis s'arrête ; les deux autres continuent jusqu'au bloc 141. Convergence en 6 s ; le bloc 129 isolé est abandonné.</td></tr>
+<tr><td>T3 — Vérificateur isolé pendant 60 s</td><td>2 blocs côté majoritaire, 1 bloc côté isolé ; hash différents au bloc 200. Convergence en 26 s. Geth journalise une réorganisation : 1 bloc abandonné, 2 ajoutés.</td><td>14 blocs côté majoritaire, aucun côté isolé. Convergence immédiate, sans réorganisation.</td></tr>
+<tr><td>T3 — transaction A (côté majoritaire)</td><td>incluse au bloc 200, inchangée après reconnexion</td><td>incluse au bloc 145, inchangée</td></tr>
+<tr><td>T3 — transaction B (côté isolé)</td><td>incluse au bloc 200 de la chaîne isolée, puis <b>annulée</b> par la réorganisation et réincluse au bloc 205 de la chaîne commune</td><td>reste en attente dans le <code>txpool</code> du nœud isolé, puis incluse au bloc 157 après reconnexion</td></tr>
+<tr><td>T4 — un signataire arrêté</td><td>sans objet</td><td>12 blocs en 60 s, intervalles de 5 s : la production continue</td></tr>
+<tr><td>T4 — deux signataires arrêtés</td><td>sans objet</td><td>1 bloc puis arrêt complet ; reprise 9 s après le redémarrage</td></tr>
+</table>
+
+<h3>Partition en PoW : journal</h3>
+<pre class="term">{{log results/pow/resilience.log | T3 — partition | État final}}</pre>
+
+<h3>Arrêt de signataires en Clique : journal</h3>
+<pre class="term">{{log results/poa/resilience.log | T4 — Clique : arrêt d'UN | T4 — redémarrage}}</pre>
+
+<h3>Interprétation</h3>
+<p><b>Arrêt et redémarrage (scénario 7).</b> Dans les deux configurations, le nœud redémarré retrouve ses
+pairs grâce à la liste statique, télécharge les blocs manqués et se retrouve sur le même hash que les
+autres en une dizaine de secondes. Les données du registre sont donc retrouvées sans intervention.</p>
+<p><b>Partition en PoW (scénario 8).</b> Chaque côté continue de miner et produit sa propre chaîne. À la
+reconnexion, tous les nœuds adoptent la chaîne de plus grande difficulté cumulée. Deux observations
+méritent d'être soulignées.</p>
+<ul>
+  <li>La chaîne retenue n'est pas celle du plus grand nombre de nœuds. Au test T2, le nœud isolé seul avait
+  deux blocs d'avance ; les deux autres nœuds ont abandonné leur chaîne pour la sienne. En PoW, c'est le
+  travail accumulé qui décide, et sur 60 s le hasard peut favoriser le côté le plus faible.</li>
+  <li>Une transaction confirmée peut être annulée. Au test T3, la transaction B était incluse dans un bloc
+  et avait un reçu sur le nœud isolé. Après la réorganisation, ce bloc a disparu ; la transaction est
+  revenue dans la file d'attente et a été réincluse cinq blocs plus loin. Pour un diplôme, cela signifie
+  qu'un recruteur connecté à un nœud isolé aurait pu voir « Valide » pour une émission qui n'existait pas
+  encore sur la chaîne commune. En PoW, il faut attendre plusieurs confirmations avant de considérer une
+  émission comme acquise.</li>
+</ul>
+<p><b>Partition en Clique (scénario 8).</b> Le côté minoritaire ne peut pas faire avancer la chaîne : un
+signataire ne peut signer qu'un bloc sur deux. Selon qu'il a signé récemment ou non, le nœud isolé produit
+au plus un bloc (test T2) ou aucun (test T3), puis s'arrête avec le message
+<code>signed recently, must wait for others</code>. Les transactions qu'il reçoit restent en attente. Le
+côté majoritaire continue normalement. À la reconnexion, le nœud isolé rattrape la chaîne commune ; au
+plus un bloc est abandonné. La fenêtre pendant laquelle une information fausse peut être lue sur le nœud
+isolé est donc limitée à ce bloc.</p>
+<p><b>Arrêt de signataires.</b> Avec deux signataires sur trois, le rythme de 5 s est conservé. Les
+difficultés relevées (suite de 1 et de 2) montrent que des blocs sont signés hors tour : le signataire
+dont ce n'est pas le tour attend un délai aléatoire inférieur à la seconde avant de signer, ce que
+l'horodatage en secondes ne laisse pas voir. Avec un seul signataire, la chaîne s'arrête après un bloc : la
+disponibilité en écriture du réseau dépend de la présence de deux signataires sur trois. La lecture, donc
+la vérification des diplômes, reste possible sur un nœud arrêté de produire.</p>
+<table>
+<caption>Synthèse de la comparaison</caption>
+<tr><th>Critère</th><th>PoW (Ethash)</th><th>PoA (Clique)</th></tr>
+<tr><td>Temps de bloc</td><td>aléatoire, autour de 13 s</td><td>régulier, 5 s (paramétrable)</td></tr>
+<tr><td>Confirmation</td><td>imprévisible ; non définitive</td><td>bornée ; fourches limitées à un bloc</td></tr>
+<tr><td>CPU</td><td>un cœur par mineur, en permanence</td><td>négligeable</td></tr>
+<tr><td>Partition</td><td>deux chaînes, réorganisation, transactions annulées puis rejouées</td><td>le côté minoritaire s'arrête</td></tr>
+<tr><td>Tolérance aux pannes (3 nœuds)</td><td>continue avec un seul mineur, plus lentement</td><td>continue avec deux signataires, s'arrête avec un seul</td></tr>
+<tr><td>Qui produit les blocs</td><td>quiconque dispose de puissance de calcul</td><td>les signataires désignés</td></tr>
+<tr><td>Confiance requise</td><td>majorité de la puissance de calcul honnête</td><td>majorité des signataires honnêtes</td></tr>
+</table>
+
+<h1 id="stride">10. Analyse des menaces (STRIDE)</h1>
+<p>L'analyse suit la méthode STRIDE : usurpation d'identité (S), falsification (T), répudiation (R),
+divulgation d'information (I), déni de service (D), élévation de privilège (E). Le tableau reprend les huit
+menaces citées par le sujet ; les protections « existantes » sont celles réellement présentes dans le
+prototype.</p>
+<table style="font-size:8.1pt">
+<caption>Analyse des menaces selon STRIDE</caption>
+<tr><th style="width:15%">Menace</th><th style="width:7%">STRIDE</th><th style="width:22%">Conséquences</th><th style="width:28%">Protections existantes</th><th style="width:28%">Améliorations envisageables</th></tr>
+<tr><td>Falsification d'un diplôme (création d'un faux)</td><td>S, T</td><td>Un faux diplôme est présenté à un recruteur comme authentique.</td><td>L'empreinte du faux n'est pas dans le registre : verdict « Inconnu ». Seul un compte ISSUER peut inscrire une empreinte (tests T3, scénario 4).</td><td>Publier l'adresse du contrat et le <code>chainId</code> par un canal officiel de l'établissement, pour qu'un faussaire ne puisse pas diriger le recruteur vers un faux registre.</td></tr>
+<tr><td>Modification d'un fichier PDF</td><td>T</td><td>Mention, nom ou date altérés sur un vrai diplôme.</td><td>SHA-256 : un octet modifié change l'empreinte (scénario 2). Pour un lot, l'empreinte doit de plus correspondre à la preuve.</td><td>Aucune protection contre un PDF visuellement différent mais d'empreinte identique n'est nécessaire (résistance aux collisions de SHA-256). Prévoir la migration de fonction de hachage à long terme.</td></tr>
+<tr><td>Vol de la clé privée de l'émetteur</td><td>S, E</td><td>L'attaquant émet et révoque au nom de l'université.</td><td>L'ADMIN, dont la clé n'est pas sur les nœuds, peut retirer le rôle ISSUER (<code>revokeRole</code>). Toutes les émissions sont tracées par événement avec l'adresse de l'émetteur.</td><td>Dans le prototype, le compte est déverrouillé sur le nœud avec un mot de passe versionné : à remplacer par un signataire externe (Clef, HSM) ou un portefeuille multi-signatures. Rotation régulière des clés. Les diplômes émis pendant la compromission doivent être révoqués un par un : prévoir une révocation par lot ou par période.</td></tr>
+<tr><td>Émission frauduleuse de diplômes (par un initié autorisé)</td><td>R, E</td><td>Un agent habilité émet un diplôme non mérité.</td><td>Non-répudiation : chaque émission est une transaction signée, horodatée et conservée par les trois nœuds, dont celui du Ministère. La révocation motivée permet de corriger.</td><td>Séparer les tâches : émission soumise à deux signatures (scolarité et direction), ou validation par le Ministère avant que le lot ne devienne valide. Un compte ISSUER par agent plutôt qu'un compte partagé.</td></tr>
+<tr><td>Révocation non autorisée</td><td>T, E, D</td><td>Des diplômes valides apparaissent comme révoqués.</td><td>Révocation réservée au rôle ISSUER (test dédié). Pour un lot, la preuve de Merkle est exigée. Motif obligatoire et événement <code>CertificateRevoked</code> avec l'auteur.</td><td>La révocation est définitive dans le prototype : ajouter une procédure de rétablissement réservée à l'ADMIN. Distinguer un rôle REVOKER du rôle ISSUER.</td></tr>
+<tr><td>Indisponibilité d'un nœud</td><td>D</td><td>Émission ou vérification impossibles.</td><td>Chaque acteur a son nœud et une copie complète du registre : le recruteur ne dépend pas de l'université. PoA : tolère l'arrêt d'un signataire sur trois (T4). Resynchronisation automatique en 10 s environ (T1).</td><td>Davantage de signataires (cinq tolèrent deux pannes). Plusieurs nœuds de lecture pour les recruteurs. Supervision et redémarrage automatique.</td></tr>
+<tr><td>Problèmes de synchronisation (partition, fourche)</td><td>T, D</td><td>Un nœud isolé donne une réponse périmée, ou une émission confirmée est annulée par une réorganisation (observé en PoW, T3).</td><td>Convergence automatique à la reconnexion dans les deux configurations. En Clique, le côté minoritaire cesse de produire des blocs.</td><td>L'application devrait afficher l'âge du dernier bloc et le nombre de pairs du nœud interrogé, et refuser de conclure si le nœud est isolé. En PoW, attendre plusieurs confirmations avant de remettre le diplôme.</td></tr>
+<tr><td>Accès non autorisé aux données ou aux interfaces RPC</td><td>I, E, D</td><td>Lecture du registre par un tiers ; envoi de transactions depuis un compte déverrouillé ; saturation du nœud.</td><td>Le registre ne contient aucune donnée personnelle : empreintes et racines seulement. RPC lié à l'interface locale de l'hôte (127.0.0.1). API HTTP limitées à <code>eth,net,web3</code> ; <code>admin</code>, <code>personal</code>, <code>txpool</code>, <code>clique</code> accessibles seulement par IPC. Réseau fermé (<code>--nodiscover</code>, pairs statiques).</td><td>Le compte ISSUER déverrouillé accepte <code>eth_sendTransaction</code> de quiconque atteint le port 8042 : c'est la principale faiblesse du prototype. Placer le RPC derrière un proxy authentifié (TLS, jetons), restreindre <code>--http.corsdomain</code> et <code>--http.vhosts</code> (aujourd'hui « * »), supprimer le déverrouillage. Nœud de lecture séparé pour les recruteurs.</td></tr>
+</table>
+<h2 id="stride-autres">Autres points relevés</h2>
+<ul>
+  <li><b>Divulgation par recoupement.</b> Une empreinte ne révèle rien du contenu, mais quiconque possède le PDF
+  peut vérifier qu'il a été émis et quand. La taille des promotions est publique. Le motif de révocation
+  est public et définitif : il doit rester générique.</li>
+  <li><b>Diplôme émis deux fois.</b> Une même empreinte peut figurer à la fois dans un lot et en émission
+  individuelle. La révocation porte sur l'empreinte : elle vaut pour les deux.</li>
+  <li><b>Signataire malveillant en Clique.</b> Un signataire peut censurer des transactions pendant son tour,
+  mais il ne peut pas émettre de diplôme sans le rôle ISSUER. Deux signataires sur trois qui s'entendent
+  contrôlent la chaîne.</li>
+  <li><b>Clés versionnées.</b> Les clés du dépôt sont des clés de démonstration. Elles sont signalées comme
+  telles dans le README et ne doivent jamais être réutilisées.</li>
+</ul>
+
+<h1 id="limites">11. Limites de la solution</h1>
+<ul>
+  <li><b>Échelle des mesures.</b> Les trois nœuds tournent sur une seule machine, sans latence réseau. Les
+  temps de propagation et de resynchronisation seraient plus longs entre des sites distants. Le nombre de
+  répétitions (30 blocs, 20 transactions) suffit pour comparer les deux configurations, pas pour
+  caractériser finement les distributions.</li>
+  <li><b>Difficulté PoW.</b> La difficulté a été choisie pour notre machine et n'était pas stabilisée pendant
+  la mesure. Le temps de bloc PoW dépend directement de ce réglage.</li>
+  <li><b>Gestion des clés.</b> Compte émetteur déverrouillé sur le nœud, mot de passe et clés dans le dépôt :
+  acceptable pour un prototype, pas au-delà.</li>
+  <li><b>L'empreinte lie un fichier, pas un contenu.</b> Le même diplôme réexporté, réimprimé en PDF ou
+  simplement réenregistré par un logiciel a une autre empreinte et sera déclaré inconnu. Le diplômé doit
+  conserver le fichier d'origine.</li>
+  <li><b>Preuve à conserver.</b> Pour un diplôme émis par lot, la perte du fichier de preuve empêche la
+  vérification ; l'établissement doit pouvoir la régénérer, donc conserver la liste des empreintes du
+  lot.</li>
+  <li><b>Identité de l'émetteur.</b> Le registre prouve qu'un compte autorisé a émis l'empreinte. Le lien
+  entre ce contrat et l'établissement réel repose sur la publication de l'adresse par l'établissement.</li>
+  <li><b>Révocation définitive</b> et absence de date d'expiration des diplômes.</li>
+  <li><b>Version de Geth.</b> La version 1.11.6 n'est plus maintenue. Elle est imposée par la comparaison
+  PoW / Clique et ne conviendrait pas à un déploiement réel.</li>
+  <li><b>Application.</b> Interface de démonstration, sans authentification des utilisateurs de la
+  scolarité : c'est le nœud qui signe pour quiconque accède à la page.</li>
+</ul>
+
+<h1 id="perspectives">12. Perspectives d'amélioration</h1>
+<ul>
+  <li><b>Sécurité des clés</b> : signataire externe ou module matériel pour le compte émetteur ; émission
+  soumise à plusieurs signatures ; un compte par agent.</li>
+  <li><b>Gouvernance</b> : faire valider chaque lot par le Ministère avant qu'il ne devienne valide ; rôle de
+  révocation distinct ; procédure de rétablissement.</li>
+  <li><b>Consensus</b> : passer à un moteur à finalité immédiate (IBFT ou QBFT, sur Hyperledger Besu), qui
+  supprime les fourches, et à un client maintenu. Augmenter le nombre de signataires.</li>
+  <li><b>Vérification plus sûre</b> : afficher l'état de synchronisation du nœud interrogé ; exiger un nombre
+  minimal de confirmations ; interroger plusieurs nœuds et comparer les réponses.</li>
+  <li><b>Confort d'usage</b> : intégrer la preuve dans les métadonnées du PDF ou dans un code QR, pour que le
+  recruteur n'ait qu'un fichier à manipuler ; service de régénération des preuves.</li>
+  <li><b>Interopérabilité</b> : exprimer le diplôme comme un <i>verifiable credential</i> du W3C et
+  l'établissement comme un identifiant décentralisé, dans l'esprit d'EBSI.</li>
+  <li><b>Mesures</b> : répartir les nœuds sur plusieurs machines, ajouter de la latence, mesurer le débit
+  maximal en transactions par seconde.</li>
+</ul>
+
+<h1 id="conclusion">13. Conclusion</h1>
+<p>Le prototype répond à la question posée. Un réseau Ethereum privé à trois nœuds suffit pour qu'un
+établissement publie l'empreinte de ses diplômes et qu'un tiers les vérifie seul, sans compte et sans
+frais. Les trois propriétés recherchées sont obtenues : un octet modifié est détecté, seul un compte
+autorisé peut émettre, et le recruteur ne dépend que de son propre nœud.</p>
+<p>La comparaison expérimentale départage nettement les deux consensus pour cet usage. Proof of Authority
+donne des blocs réguliers toutes les 5 s, une confirmation en moins de 8 s, une charge CPU négligeable et
+un comportement prévisible en cas de partition. Proof of Work consomme un cœur par nœud, confirme en un
+temps imprévisible et peut annuler une émission déjà confirmée après une partition. Dans un consortium où
+les acteurs sont connus (établissements, ministère), rien ne justifie ce coût : nous recommandons PoA, avec
+davantage de signataires qu'ici.</p>
+<p>L'émission par lot est le second résultat. Une promotion coûte 72 411 gas quelle que soit sa taille,
+contre 48 727 gas par diplôme en émission individuelle. La contrepartie est une preuve à remettre à chaque
+diplômé et une convention d'arbre qui doit être strictement identique côté contrat et côté application, ce
+que nous avons vérifié par des tests.</p>
+<p>Avant un usage réel, le point à traiter en priorité est la protection de la clé de l'émetteur et de
+l'interface RPC du nœud Université.</p>
+
+<h1 id="references">Références</h1>
+<p style="text-align:left; font-size:9.4pt">
+[1] Blockcerts. <i>The Open Standard for Blockchain Credentials</i>. https://www.blockcerts.org/ ; documentation de l'émetteur : https://github.com/blockchain-certificates/cert-issuer<br>
+[2] MIT News (17 octobre 2017). <i>Digital Diploma debuts at MIT</i>. https://news.mit.edu/2017/mit-debuts-secure-digital-diploma-using-bitcoin-blockchain-technology-1017<br>
+[3] Grech, A., Camilleri, A. F. (2017). <i>Blockchain in Education</i>. JRC Science for Policy Report, EUR 28778 EN. Office des publications de l'Union européenne. doi:10.2760/60649<br>
+[4] European Blockchain Services Infrastructure (EBSI). https://ebsi.eu/<br>
+[5] EBSI. <i>Verifiable Credentials framework</i>. https://hub.ebsi.eu/vc-framework<br>
+[6] Alammary, A., Alhazmi, S., Almasri, M., Gillani, S. (2019). Blockchain-Based Applications in Education: A Systematic Review. <i>Applied Sciences</i>, 9(12), 2400. doi:10.3390/app9122400<br>
+[7] Turkanović, M., Hölbl, M., Košič, K., Heričko, M., Kamišalić, A. (2018). EduCTX: A Blockchain-Based Higher Education Credit Platform. <i>IEEE Access</i>, 6, 5112–5127. doi:10.1109/ACCESS.2018.2789929<br>
+[8] Gräther, W., Kolvenbach, S., Ruland, R., Schütte, J., Torres, C., Wendland, F. (2018). Blockchain for Education: Lifelong Learning Passport. <i>Proceedings of 1st ERCIM Blockchain Workshop 2018</i>. doi:10.18420/blockchain2018_07<br>
+[9] Chaniago, N., Sukarno, P., Wardana, A. A. (2021). Electronic document authenticity verification of diploma and transcript using smart contract on Ethereum blockchain. <i>Register: Jurnal Ilmiah Teknologi Sistem Informasi</i>, 7(2), 149. doi:10.26594/register.v7i2.1959<br>
+[10] Merkle, R. C. (1988). A Digital Signature Based on a Conventional Encryption Function. <i>Advances in Cryptology — CRYPTO '87</i>, LNCS, p. 369–378. Springer. doi:10.1007/3-540-48184-2_32<br>
+[11] OpenZeppelin. <i>Contracts 5.x — Cryptography (MerkleProof)</i>. https://docs.openzeppelin.com/contracts/5.x/api/utils/cryptography<br>
+[12] OpenZeppelin. <i>merkle-tree</i>. https://github.com/OpenZeppelin/merkle-tree<br>
+[13] Szilágyi, P. (2017). <i>EIP-225: Clique proof-of-authority consensus protocol</i>. https://eips.ethereum.org/EIPS/eip-225<br>
+[14] go-ethereum. <i>Release v1.12.0</i>. https://github.com/ethereum/go-ethereum/releases/tag/v1.12.0<br>
+[15] go-ethereum. <i>Release v1.14.0</i>. https://github.com/ethereum/go-ethereum/releases/tag/v1.14.0
+</p>
+
+<h1 id="annexes">Annexes</h1>
+<h2 id="annexe-repro">A. Reproduire les résultats</h2>
+<pre>npm install
+./network/scripts/start.sh poa                  # ou pow
+./network/scripts/check-sync.sh poa             # preuves de synchronisation
+npm test                                        # 19 tests unitaires
+npm run deploy:poa                              # déploiement du contrat
+node app/cli/make-samples.mjs                   # promotion fictive
+node app/cli/issue.mjs batch samples/promotion-GL5-2027 GL5-2027
+npm run app                                     # application web, http://127.0.0.1:8080/
+npm run scenarios                               # scénarios 1 à 6
+node experiments/measure-consensus.mjs 30 20    # temps de bloc, confirmation, CPU
+npm run gas                                     # gas pour N = 1, 10, 50, 100
+./experiments/resilience.sh poa                 # scénarios 7 et 8, arrêt de signataires</pre>
+
+<h2 id="annexe-genesis">B. Genesis Clique</h2>
+<pre>{{log network/poa/genesis.json | { | "alloc"}}  "alloc": { … quatre comptes préfinancés … }
+}</pre>
+
+<h2 id="annexe-poa-partition">C. Journal de la partition en Clique</h2>
+<pre class="term">{{log results/poa/resilience.log | T3 — partition | T4 — Clique : arrêt d'UN}}</pre>
+
+<h2 id="annexe-unauth">D. Fichiers du dépôt</h2>
+<table>
+<caption>Correspondance entre les livrables demandés et le dépôt</caption>
+<tr><th>Livrable</th><th>Emplacement</th></tr>
+<tr><td>Fichiers de configuration du réseau, genesis</td><td><code>network/docker-compose.yml</code>, <code>network/pow/genesis.json</code>, <code>network/poa/genesis.json</code>, <code>network/static-nodes.json</code></td></tr>
+<tr><td>Scripts de démarrage des nœuds</td><td><code>network/entrypoint.sh</code>, <code>network/scripts/</code></td></tr>
+<tr><td>Smart contract et tests</td><td><code>contracts/CertificateRegistry.sol</code>, <code>test/CertificateRegistry.test.js</code></td></tr>
+<tr><td>Script de déploiement, adresses</td><td><code>scripts/deploy.js</code>, <code>deployments/</code></td></tr>
+<tr><td>Scripts d'émission</td><td><code>app/cli/issue.mjs</code>, <code>app/cli/revoke.mjs</code></td></tr>
+<tr><td>Construction et vérification de Merkle</td><td><code>app/lib/merkle.mjs</code>, <code>app/cli/verify.mjs</code></td></tr>
+<tr><td>Application web</td><td><code>app/web/</code>, <code>app/server.mjs</code></td></tr>
+<tr><td>Preuves JSON de la promotion fictive</td><td><code>proofs/</code>, diplômes dans <code>samples/</code></td></tr>
+<tr><td>Résultats expérimentaux bruts</td><td><code>results/</code>, graphiques dans <code>docs/figures/</code></td></tr>
+<tr><td>Note bibliographique</td><td><code>docs/note-bibliographique.md</code></td></tr>
+</table>
+
+</body>
+</html>

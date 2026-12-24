@@ -1,0 +1,57 @@
+{
+  "network": "hardhat",
+  "chainId": 31337,
+  "date": "2026-12-24T18:52:57.949Z",
+  "deployGas": "1175777",
+  "compiler": "solc 0.8.24, optimizer 200 runs, evmVersion paris",
+  "rows": [
+    {
+      "n": 1,
+      "individualTotal": "48727",
+      "individualFirst": "48727",
+      "individualMin": "48727",
+      "individualMax": "48727",
+      "batch": "72411",
+      "ratio": 0.67,
+      "proofLength": 0,
+      "revokeIndividual": "75885",
+      "revokeInBatch": null
+    },
+    {
+      "n": 10,
+      "individualTotal": "487258",
+      "individualFirst": "48727",
+      "individualMin": "48715",
+      "individualMax": "48727",
+      "batch": "72411",
+      "ratio": 6.73,
+      "proofLength": 4,
+      "revokeIndividual": "75885",
+      "revokeInBatch": "82559"
+    },
+    {
+      "n": 50,
+      "individualTotal": "2436278",
+      "individualFirst": "48727",
+      "individualMin": "48715",
+      "individualMax": "48727",
+      "batch": "72399",
+      "ratio": 33.65,
+      "proofLength": 6,
+      "revokeIndividual": "75885",
+      "revokeInBatch": "84027"
+    },
+    {
+      "n": 100,
+      "individualTotal": "4872508",
+      "individualFirst": "48715",
+      "individualMin": "48703",
+      "individualMax": "48727",
+      "batch": "72411",
+      "ratio": 67.29,
+      "proofLength": 7,
+      "revokeIndividual": "75873",
+      "revokeInBatch": "84796"
+    }
+  ]
+}

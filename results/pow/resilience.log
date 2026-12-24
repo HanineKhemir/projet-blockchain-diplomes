@@ -1,0 +1,85 @@
+=== Tests de résilience — réseau pow — 2026-12-24 20:13:29 ===
+
+### 20:13:29 État initial
+  [universite] "bloc 191 hash 0x004fc1d5d7a64b2c… pairs=2 pending=0 queued=0"
+  [ministere] "bloc 191 hash 0x004fc1d5d7a64b2c… pairs=2 pending=0 queued=0"
+  [verificateur] "bloc 191 hash 0x004fc1d5d7a64b2c… pairs=2 pending=0 queued=0"
+  [universite] bloc 191 : "0x004fc1d5d7a64b2c6154a0595f70e841cb76fa1ad47d181b963db2dd1664e9d0"
+  [ministere] bloc 191 : "0x004fc1d5d7a64b2c6154a0595f70e841cb76fa1ad47d181b963db2dd1664e9d0"
+  [verificateur] bloc 191 : "0x004fc1d5d7a64b2c6154a0595f70e841cb76fa1ad47d181b963db2dd1664e9d0"
+  => même chaîne sur les trois nœuds
+
+### 20:13:31 T1 — arrêt du nœud Vérificateur
+  [universite] "bloc 194 hash 0x8334fbdbabc2de4d… pairs=1 pending=0 queued=0"
+  [ministere] "bloc 194 hash 0x8334fbdbabc2de4d… pairs=1 pending=0 queued=0"
+  [verificateur] ARRÊTÉ
+  blocs produits sans le Vérificateur pendant 60 s : 3
+
+### 20:14:32 T1 — redémarrage du nœud Vérificateur
+  resynchronisé en 10 s
+  [universite] "bloc 194 hash 0x8334fbdbabc2de4d… pairs=2 pending=0 queued=0"
+  [ministere] "bloc 194 hash 0x8334fbdbabc2de4d… pairs=2 pending=0 queued=0"
+  [verificateur] "bloc 194 hash 0x8334fbdbabc2de4d… pairs=2 pending=0 queued=0"
+  [universite] bloc 194 : "0x8334fbdbabc2de4d44ae69047b44ffc6f03fd18d5b54980560e1d48aa731eb90"
+  [ministere] bloc 194 : "0x8334fbdbabc2de4d44ae69047b44ffc6f03fd18d5b54980560e1d48aa731eb90"
+  [verificateur] bloc 194 : "0x8334fbdbabc2de4d44ae69047b44ffc6f03fd18d5b54980560e1d48aa731eb90"
+  => même chaîne sur les trois nœuds
+
+### 20:14:46 T2 — déconnexion temporaire du nœud Ministère (docker network disconnect)
+$ docker network disconnect diplomes-pow-net pow-ministere
+  [universite] "bloc 196 hash 0xf673ea9cdbfa12aa… pairs=1 pending=0 queued=0"
+  [ministere] "bloc 198 hash 0x17e0457a5744a671… pairs=0 pending=0 queued=0"
+  [verificateur] "bloc 196 hash 0xf673ea9cdbfa12aa… pairs=1 pending=0 queued=0"
+
+### 20:15:47 T2 — reconnexion du nœud Ministère
+$ docker network connect --ip 10.42.0.12 diplomes-pow-net pow-ministere
+  resynchronisé en 6 s
+  [universite] "bloc 198 hash 0x17e0457a5744a671… pairs=2 pending=0 queued=0"
+  [ministere] "bloc 198 hash 0x17e0457a5744a671… pairs=2 pending=0 queued=0"
+  [verificateur] "bloc 198 hash 0x17e0457a5744a671… pairs=2 pending=0 queued=0"
+  [universite] bloc 198 : "0x17e0457a5744a671d28a974ffafc1ca6c1f7e52f240eee77a521ce871f5155db"
+  [ministere] bloc 198 : "0x17e0457a5744a671d28a974ffafc1ca6c1f7e52f240eee77a521ce871f5155db"
+  [verificateur] bloc 198 : "0x17e0457a5744a671d28a974ffafc1ca6c1f7e52f240eee77a521ce871f5155db"
+  => même chaîne sur les trois nœuds
+  réorganisations journalisées par le Ministère :
+
+### 20:15:56 T3 — partition : {Université, Ministère} | {Vérificateur}
+$ docker network disconnect diplomes-pow-net pow-verificateur
+  tx A envoyée côté majoritaire (Université)  : "0x25935689412e1fdeef25674b4afb0312fe703205405593bf943857bc6d11c161"
+  tx B envoyée côté isolé (Vérificateur)      : "0xb94ffc1b41f5565381112d4124343c83648e9294eb6d6d591354b7f3cb250d4a"
+  [universite] "bloc 201 hash 0xd99c0fee9f654fd8… pairs=1 pending=0 queued=0"
+  [ministere] "bloc 201 hash 0xd99c0fee9f654fd8… pairs=1 pending=0 queued=0"
+  [verificateur] "bloc 200 hash 0xb4f1e6af5c71bd37… pairs=0 pending=0 queued=0"
+  point de séparation : bloc 199 — côté majoritaire : 2 blocs produits — côté isolé : 1 blocs produits
+  hash du bloc 200 : Université "0x9f26b506a91b74cacf588368f9e6bdd94dda28ea111a83d9b7c154549fa45061" / Vérificateur "0xb4f1e6af5c71bd37668f2c1d3d82fa3824404e885149f4b58865e206d5762ba5"
+  tx A vue par Université : "incluse au bloc 200" ; vue par Vérificateur : "inconnue de ce nœud"
+  tx B vue par Université : "inconnue de ce nœud" ; vue par Vérificateur : "incluse au bloc 200"
+
+### 20:17:04 T3 — reconnexion du Vérificateur
+$ docker network connect --ip 10.42.0.13 diplomes-pow-net pow-verificateur
+  resynchronisé en 26 s
+  [universite] "bloc 204 hash 0xffc47f969fe4d62e… pairs=2 pending=1 queued=0"
+  [ministere] "bloc 204 hash 0xffc47f969fe4d62e… pairs=2 pending=1 queued=0"
+  [verificateur] "bloc 204 hash 0xffc47f969fe4d62e… pairs=2 pending=1 queued=0"
+  [universite] bloc 204 : "0xffc47f969fe4d62eb097c29a436493fb61e3ae261d408e79b85307a29473274b"
+  [ministere] bloc 204 : "0xffc47f969fe4d62eb097c29a436493fb61e3ae261d408e79b85307a29473274b"
+  [verificateur] bloc 204 : "0xffc47f969fe4d62eb097c29a436493fb61e3ae261d408e79b85307a29473274b"
+  => même chaîne sur les trois nœuds
+  bloc 200 du côté isolé avant reconnexion : "0xb4f1e6af5c71bd37668f2c1d3d82fa3824404e885149f4b58865e206d5762ba5"
+  bloc 200 sur le Vérificateur après       : "0x9f26b506a91b74cacf588368f9e6bdd94dda28ea111a83d9b7c154549fa45061"
+  bloc 200 après reconnexion : Université "0x9f26b506a91b74cacf588368f9e6bdd94dda28ea111a83d9b7c154549fa45061" / Vérificateur "0x9f26b506a91b74cacf588368f9e6bdd94dda28ea111a83d9b7c154549fa45061"
+  tx A : "incluse au bloc 200" (Université) ; "incluse au bloc 200" (Vérificateur)
+  tx B : "incluse au bloc 205" (Université) ; "incluse au bloc 205" (Vérificateur)
+  réorganisations journalisées par le Vérificateur :
+    INFO [12-24|19:17:27.985] Chain reorg detected                     number=199 hash=502733..f2021a drop=1 dropfrom=b4f1e6..762ba5 add=2 addfrom=d99c0f..2a522e
+  réorganisations journalisées par l'Université :
+
+### 20:18:03 État final
+  [universite] "bloc 207 hash 0xf8e7d86bee76befe… pairs=2 pending=0 queued=0"
+  [ministere] "bloc 207 hash 0xf8e7d86bee76befe… pairs=2 pending=0 queued=0"
+  [verificateur] "bloc 207 hash 0xf8e7d86bee76befe… pairs=2 pending=0 queued=0"
+  [universite] bloc 207 : "0xf8e7d86bee76befe3304b1c6f99ffedc6ad8c0c4f17a5cfadda63f6016e4dd8b"
+  [ministere] bloc 207 : "0xf8e7d86bee76befe3304b1c6f99ffedc6ad8c0c4f17a5cfadda63f6016e4dd8b"
+  [verificateur] bloc 207 : "0xf8e7d86bee76befe3304b1c6f99ffedc6ad8c0c4f17a5cfadda63f6016e4dd8b"
+  => même chaîne sur les trois nœuds
+=== fin ===
