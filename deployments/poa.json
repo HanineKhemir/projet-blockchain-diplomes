@@ -1,0 +1,11 @@
+{
+  "network": "poa",
+  "chainId": 43,
+  "address": "0x07889Bf693B5c00CbEe42822704f163DCB1F66a9",
+  "deployer": "0x30C63611D1EdE38f64b150f641d8A25D204C952d",
+  "issuer": "0x3bD1E480dAba4E4ca1a5A771fF56811eF16699dc",
+  "txHash": "0xca1af5ed24600eba7eb4e91d4e2af73794cebd8c0b8612a8d5b6c8012809d5c0",
+  "blockNumber": 25,
+  "gasUsed": "1175777",
+  "deployedAt": "2026-12-24T19:18:59.487Z"
+}
