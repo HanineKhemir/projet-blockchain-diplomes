@@ -2,6 +2,8 @@
 
 Projet TP — module Blockchain, GL5 (INSAT, 2026-2027).
 
+Groupe : Hanine Khemir, Youssef Khalifa, Oussema Said, Ahmed Amine Bououd.
+
 Un établissement enregistre l'empreinte SHA-256 de chaque diplôme PDF dans un smart contract
 (`CertificateRegistry`) déployé sur une blockchain Ethereum privée à trois nœuds. Un recruteur recalcule
 l'empreinte du PDF reçu et interroge son propre nœud en lecture seule. Une promotion entière est émise en
@@ -26,7 +28,7 @@ Geth n'a pas besoin d'être installé sur la machine : il tourne dans les conten
 Pourquoi 1.11.6 : le PoW (Ethash) est retiré à partir de Geth 1.12 et la signature Clique à partir de Geth 1.14.
 
 ```bash
-git clone <url-du-dépôt> && cd projet-blockchain-diplomes
+git clone https://github.com/HanineKhemir1/projet-blockchain-diplomes.git && cd projet-blockchain-diplomes
 npm install
 ```
 
